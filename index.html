@@ -357,6 +357,24 @@
   }
   .graphic-area .g-format{ color:var(--faint); text-align:right; }
 
+  /* graphic main visual on PC: cap the height at what is left of the
+     viewport after the page chrome above it (masthead, tabs, back row,
+     breadcrumb, titles) plus its caption and the status bar, so even a
+     tall portrait image fits on one screen. width follows the ratio
+     (no cropping) and the image centers. Landscape / square images are
+     narrower than the cap, so they render exactly as before; phones
+     keep the full-width layout below. */
+  @media (min-width:989px){
+    .graphic-area img{
+      display:block;
+      width:auto; max-width:100%; height:auto;
+      max-height:520px;
+      max-height:calc(100vh - 546px);
+      max-height:calc(100dvh - 546px);
+      margin:0 auto;
+    }
+  }
+
   /* ---------- detail : stills gallery (click zones) ---------- */
   .stills{ margin-top:52px; }
   .stills-stage{
@@ -1036,7 +1054,7 @@
      video / software / role / note / credits. */
   var WORKS = [
     {
-      id: "011",
+      id: "002",
       title: "Draft",
       title_en: "DRAFT",
       year: 2026,
@@ -1060,7 +1078,7 @@
       ]
     },
     {
-      id: "010",
+      id: "001",
       title: "Camouflaged",
       title_en: "CAMOUFLAGED",
       year: 2026,
