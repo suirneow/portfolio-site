@@ -700,6 +700,126 @@
   @media (max-width:676px){
     .pg-grid{ grid-template-columns:repeat(1,1fr); gap:3.9px; }
   }
+  /* mobile scale-down : undo the 1.3x global enlargement below the
+     mobile breakpoint only (PC keeps the enlarged size). Values are
+     the enlarged values / 1.3, back to the pre-enlargement level. */
+  @media (max-width:988px){
+    :root{ --sb-h:32px; }
+    body{ font-size:16px; }
+    :focus-visible{ outline-width:2px; outline-offset:3px; }
+    .wrap{ padding:0 16px; }
+    .site-head{ padding:18px 0 6px; gap:24px; }
+    .site-head .brand{ font-size:16px; padding:4px 0 8px; }
+    .tabbar{ margin-top:8px; gap:2px; }
+    .tabbar .tab{ font-size:12px; padding:8px 9px; min-height:34px; gap:9px; }
+    .tabbar .tab .tab-close{ font-size:12px; }
+    .breadcrumb{ font-size:11px; gap:2px 7px; margin-top:16px; }
+    .breadcrumb button{ padding:2px 1px; }
+    .statusbar{ font-size:11px; gap:16px; padding:6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); margin-top:10px; }
+    .statusbar .sb-left, .statusbar .sb-right{ gap:14px; }
+    .statusbar .sb-item{ gap:6px; }
+    .works-head{ padding-top:22px; gap:20px; }
+    .works-head h1, .works-head h2{ font-size:22px; }
+    .works-head .count{ font-size:11px; }
+    .works-head .count b{ font-size:12px; margin-right:6px; }
+    .filters{ margin-top:22px; gap:2px 4px; }
+    .filters button{ font-size:12px; padding:7px 9px; min-height:34px; }
+    .filters button[aria-pressed="true"]{ text-underline-offset:4px; }
+    .year-group{ padding-top:8px; scroll-margin-top:12px; }
+    .year-group:first-of-type{ padding-top:24px; }
+    .year-head{ gap:10px; margin-bottom:6px; }
+    .year-head .year{ font-size:12px; }
+    .year-head .ycount{ font-size:11px; }
+    .year-head button.year{ padding:2px 0; }
+    .year-filter{ gap:14px; margin-top:14px; font-size:11px; }
+    .year-filter button{ font-size:11px; padding:6px 4px; min-height:30px; text-underline-offset:4px; }
+    .works-grid{ gap:18px 8px; }
+    .work-card .caption{ margin-top:7px; }
+    .work-card .title-line{ font-size:12px; }
+    .work-card .title-genre{ font-size:10px; margin-left:8px; }
+    .index-foot{ margin-top:56px; padding:8px 2px 0; font-size:11px; gap:20px; }
+    .site-foot{ margin-top:36px; padding:12px 2px 15px; font-size:11px; gap:12px 28px; }
+    .site-foot nav{ gap:4px; }
+    .site-foot a{ padding:6px 8px; }
+    .back-row{ padding:22px 0 4px; }
+    .back-btn{ font-size:12px; padding:8px 12px; min-height:40px; }
+    .detail-meta{ font-size:11px; margin-top:20px; }
+    .detail-title-jp{ font-size:clamp(24px,3.6vw,32px); margin-top:12px; }
+    .detail-title-en{ font-size:13px; margin-top:8px; }
+    .video-area{ margin-top:24px; }
+    .video-area .play-circle{ width:56px; height:56px; }
+    .video-area .v-meta{ padding:12px 16px; font-size:11px; gap:16px; }
+    .vimeo-area{ margin-top:24px; }
+    .graphic-area{ margin-top:24px; }
+    .graphic-area .g-meta{ padding:10px 2px 0; font-size:11px; gap:16px; }
+    .stills{ margin-top:40px; }
+    .stills-stage .s-meta{ padding:6px 16px; font-size:11px; gap:16px; }
+    .still-zone{ bottom:26px; }
+    .still-zone .arrow{ width:38px; height:54px; margin:0 10px; }
+    .spec{ margin-top:40px; }
+    .spec h3, .credits h3, .note-block h3, .stills h3{ font-size:10px; padding:3px 8px 4px; margin-bottom:14px; }
+    .spec th, .spec td{ padding:10px 0; font-size:14px; border-top-width:1px; }
+    .spec tr:last-child th, .spec tr:last-child td{ border-bottom-width:1px; }
+    .spec th{ font-size:10px; width:104px; padding-right:18px; }
+    .spec td .mono{ font-size:13px; }
+    .note-block{ margin-top:38px; max-width:680px; }
+    .note-block p{ font-size:14px; }
+    .credits{ margin-top:40px; }
+    .credits li{ grid-template-columns:104px 1fr; gap:12px; padding:8px 0; font-size:13px; }
+    .credits .c-role{ font-size:11px; padding-top:2px; }
+    .prev-next{ gap:12px; margin-top:48px; }
+    .prev-next button{ padding:10px 8px; min-height:44px; }
+    .prev-next .pn-label{ font-size:11px; }
+    .prev-next .pn-title{ font-size:14px; margin-top:4px; }
+    .pg-grid{ margin-top:22px; gap:3px; }
+    .pg-note{ margin-top:22px; font-size:11px; }
+    .lb-bar{ gap:18px; padding:10px 16px; font-size:12px; }
+    .lb-bar .lb-meta{ font-size:11px; }
+    .lb-close{ font-size:12px; padding:8px 10px; min-height:38px; }
+    .lb-stage{ padding:4px 16px 10px; }
+    .lb-note{ padding:0 16px 16px; font-size:11px; }
+    .wp-list{ margin-top:26px; }
+    .wp-row{ grid-template-columns:76px minmax(0,1fr); gap:12px; padding:13px 2px; border-top-width:1px; }
+    .wp-row:last-child{ border-bottom-width:1px; }
+    .wp-row .wp-date{ font-size:11px; }
+    .wp-row .wp-title{ font-size:14px; }
+    .wp-row .wp-file{ font-size:10px; margin-top:3px; }
+    .wp-row .wp-tags{ font-size:10px; }
+    .md{ max-width:700px; margin-top:4px; }
+    .md h1{ font-size:clamp(23px,3.4vw,29px); margin:16px 0 8px; }
+    .md h2{ font-size:19px; margin:36px 0 10px; padding-top:24px; border-top-width:1px; }
+    .md h3{ font-size:15px; margin:26px 0 8px; }
+    .md p{ font-size:15px; margin:12px 0; }
+    .md ul, .md ol{ margin:12px 0; padding-left:24px; font-size:15px; }
+    .md li{ margin:3px 0; }
+    .md blockquote{ margin:20px 0; padding:2px 0 2px 16px; border-left-width:2px; font-size:15px; }
+    .md blockquote p{ margin:4px 0; }
+    .md code{ padding:1px 5px; }
+    .md pre{ margin:20px 0; padding:16px 18px; }
+    .md pre code{ font-size:12.5px; }
+    .md table{ margin:20px 0; font-size:13.5px; }
+    .md th, .md td{ border-width:1px; padding:6px 8px; }
+    .md th{ font-size:11px; }
+    .md td .mono{ font-size:12.5px; }
+    .md hr{ border-top-width:1px; margin:32px 0; }
+    .md a{ text-underline-offset:3px; }
+    .md a:hover{ text-decoration-thickness:2px; }
+    .md img{ margin:20px 0 8px; }
+    .md .img-cap{ font-size:11px; margin:0 0 16px; }
+    .info-name{ font-size:clamp(27px,4.2vw,38px); margin-top:28px; }
+    .info-role{ font-size:12px; margin-top:12px; }
+    .info-lede{ font-size:15px; margin-top:24px; max-width:640px; }
+    .info-lede-en{ font-size:14px; margin-top:16px; max-width:640px; }
+    .contact-list{ margin-top:30px; max-width:700px; }
+    .contact-row{ grid-template-columns:104px minmax(0,1fr); gap:12px; padding:15px 0; border-top-width:1px; }
+    .contact-row:last-child{ border-bottom-width:1px; }
+    .contact-row .c-label{ font-size:10px; }
+    .contact-row .c-value{ font-size:13.5px; }
+    .contact-row .c-sub{ font-size:10.5px; margin-top:3px; }
+    .contact-row a:hover{ text-underline-offset:4px; }
+    .contact-note{ margin-top:28px; max-width:560px; font-size:14px; }
+    .pg-card:hover .thumb-wrap, .pg-card.active .thumb-wrap{ outline-width:2px; outline-offset:-2px; }
+  }
   @media (hover:none){
     .still-zone .arrow{ opacity:.45; }
   }
