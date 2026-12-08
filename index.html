@@ -392,40 +392,28 @@
     display:flex; align-items:center;
     padding:0; z-index:2;
   }
-  .still-zone.prev{ left:0; justify-content:flex-start; cursor:w-resize; }
-  .still-zone.next{ right:0; justify-content:flex-end; cursor:e-resize; }
-  .still-zone .arrow{
-    display:flex; align-items:center; justify-content:center;
-    width:52px; height:52px; margin:0 16px;
-    background:rgba(10,10,14,.62);
-    border:1.3px solid rgba(230,230,239,.58);
-    color:#E6E6EF;
-    opacity:.72;
-    transition:opacity .18s ease, border-color .18s ease, color .18s ease, background-color .18s ease, transform .18s ease;
+  .still-zone.prev{ left:0; justify-content:flex-start; cursor:pointer; }
+  .still-zone.next{ right:0; justify-content:flex-end; cursor:pointer; }
+  .still-zone .term-btn{
+    font-family:var(--font-mono); font-size:14.3px; letter-spacing:.08em; text-transform:uppercase;
+    line-height:1; white-space:nowrap;
+    margin:0 16px; padding:11px 14px;
+    background:var(--dark); color:#E6E6EF;
+    border:1px solid #E6E6EF;
+    border-radius:0; box-shadow:none;
     pointer-events:none;
   }
-  .still-zone .arrow svg{ display:block; }
-  .stills-stage:focus-within .still-zone .arrow{ opacity:.88; }
-  .still-zone:hover .arrow,
-  .still-zone:focus-visible .arrow{
-    opacity:1; border-color:var(--accent); color:var(--accent);
-    background:rgba(10,10,14,.86);
+  .still-zone:hover .term-btn,
+  .still-zone:focus-visible .term-btn{
+    background:#E6E6EF; color:var(--dark); border-color:#E6E6EF;
   }
-  .still-zone.prev:hover .arrow,
-  .still-zone.prev:focus-visible .arrow{ transform:translateX(-3px); }
-  .still-zone.next:hover .arrow,
-  .still-zone.next:focus-visible .arrow{ transform:translateX(3px); }
-  .still-zone.prev:active .arrow{ transform:translateX(-3px); }
-  .still-zone.next:active .arrow{ transform:translateX(3px); }
   .still-zone:disabled{ cursor:default; }
-  .still-zone:disabled .arrow{
-    opacity:.22; border-color:rgba(230,230,239,.35); color:rgba(230,230,239,.55);
-    background:rgba(10,10,14,.38); transform:none;
+  .still-zone:disabled .term-btn{
+    background:var(--dark); color:rgba(230,230,239,.32); border-color:rgba(230,230,239,.32);
   }
-  .still-zone:disabled:hover .arrow,
-  .still-zone:disabled:focus-visible .arrow{
-    opacity:.22; border-color:rgba(230,230,239,.35); color:rgba(230,230,239,.55);
-    background:rgba(10,10,14,.38); transform:none;
+  .still-zone:disabled:hover .term-btn,
+  .still-zone:disabled:focus-visible .term-btn{
+    background:var(--dark); color:rgba(230,230,239,.32); border-color:rgba(230,230,239,.32);
   }
   .stills-stage .s-meta{
     position:absolute; left:0; right:0; bottom:0; z-index:3;
@@ -852,7 +840,7 @@
     .stills{ margin-top:40px; }
     .stills-stage .s-meta{ padding:6px 16px; font-size:11px; gap:16px; }
     .still-zone{ bottom:26px; }
-    .still-zone .arrow{ width:40px; height:40px; margin:0 10px; border-width:1px; }
+    .still-zone .term-btn{ font-size:11px; padding:8px 10px; margin:0 10px; }
     .spec{ margin-top:40px; }
     .spec h3, .credits h3, .note-block h3, .stills h3{ font-size:10px; padding:3px 8px 4px; margin-bottom:14px; }
     .spec th, .spec td{ padding:10px 0; font-size:14px; border-top-width:1px; }
@@ -918,15 +906,11 @@
     .pg-card:hover .thumb-wrap, .pg-card.active .thumb-wrap{ outline-width:2px; outline-offset:-2px; }
   }
   @media (hover:none){
-    .still-zone .arrow{ opacity:.85; }
-    .still-zone:disabled .arrow{ opacity:.22; }
+    .still-zone .term-btn{ background:var(--dark); color:#E6E6EF; }
+    .still-zone:disabled .term-btn{ color:rgba(230,230,239,.32); }
   }
   @media (prefers-reduced-motion: reduce){
     .video-area img{ transition:none; }
-    .still-zone .arrow{ transition:none; }
-    .still-zone.prev:hover .arrow, .still-zone.prev:focus-visible .arrow,
-    .still-zone.next:hover .arrow, .still-zone.next:focus-visible .arrow,
-    .still-zone.prev:active .arrow, .still-zone.next:active .arrow{ transform:none; }
     .work-card .title-line{ transition:none; }
     .pg-card .thumb-wrap img{ transition:none; }
     .boot{ transition:none; }
@@ -1061,10 +1045,10 @@
       <figure class="stills-stage" id="stills-stage">
         <img id="d-still-img" src="https://dl.dropboxusercontent.com/scl/fi/wtym0hqzpae6l8yggd3zs/thumbnail.png?rlkey=11bqhaamrk878geq2q6s50iby" alt="" loading="lazy" decoding="async" />
         <button type="button" class="still-zone prev" id="still-prev" aria-label="前の写真">
-          <span class="arrow" aria-hidden="true"><svg width="16.9" height="28.6" viewBox="0 0 13 22"><path d="M11 1 L2 11 L11 21" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          <span class="term-btn" aria-hidden="true">&lt; prev</span>
         </button>
         <button type="button" class="still-zone next" id="still-next" aria-label="次の写真">
-          <span class="arrow" aria-hidden="true"><svg width="16.9" height="28.6" viewBox="0 0 13 22"><path d="M2 1 L11 11 L2 21" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          <span class="term-btn" aria-hidden="true">next &gt;</span>
         </button>
         <figcaption class="s-meta">
           <span>stills</span>
