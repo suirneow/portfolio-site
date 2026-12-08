@@ -396,16 +396,37 @@
   .still-zone.next{ right:0; justify-content:flex-end; cursor:e-resize; }
   .still-zone .arrow{
     display:flex; align-items:center; justify-content:center;
-    width:49.4px; height:70.2px; margin:0 13px;
-    background:rgba(10,10,14,.55); color:#fff;
-    opacity:0; transition:opacity .18s ease;
+    width:52px; height:52px; margin:0 16px;
+    background:rgba(10,10,14,.62);
+    border:1.3px solid rgba(230,230,239,.58);
+    color:#E6E6EF;
+    opacity:.72;
+    transition:opacity .18s ease, border-color .18s ease, color .18s ease, background-color .18s ease, transform .18s ease;
     pointer-events:none;
   }
-  .stills-stage:hover .still-zone .arrow,
-  .stills-stage:focus-within .still-zone .arrow{ opacity:.55; }
-  .stills-stage:hover .still-zone:hover .arrow{ opacity:1; }
+  .still-zone .arrow svg{ display:block; }
+  .stills-stage:focus-within .still-zone .arrow{ opacity:.88; }
+  .still-zone:hover .arrow,
+  .still-zone:focus-visible .arrow{
+    opacity:1; border-color:var(--accent); color:var(--accent);
+    background:rgba(10,10,14,.86);
+  }
+  .still-zone.prev:hover .arrow,
+  .still-zone.prev:focus-visible .arrow{ transform:translateX(-3px); }
+  .still-zone.next:hover .arrow,
+  .still-zone.next:focus-visible .arrow{ transform:translateX(3px); }
+  .still-zone.prev:active .arrow{ transform:translateX(-3px); }
+  .still-zone.next:active .arrow{ transform:translateX(3px); }
   .still-zone:disabled{ cursor:default; }
-  .still-zone:disabled .arrow{ display:none; }
+  .still-zone:disabled .arrow{
+    opacity:.22; border-color:rgba(230,230,239,.35); color:rgba(230,230,239,.55);
+    background:rgba(10,10,14,.38); transform:none;
+  }
+  .still-zone:disabled:hover .arrow,
+  .still-zone:disabled:focus-visible .arrow{
+    opacity:.22; border-color:rgba(230,230,239,.35); color:rgba(230,230,239,.55);
+    background:rgba(10,10,14,.38); transform:none;
+  }
   .stills-stage .s-meta{
     position:absolute; left:0; right:0; bottom:0; z-index:3;
     display:flex; justify-content:space-between; gap:20.8px; padding:7.8px 20.8px;
@@ -831,7 +852,7 @@
     .stills{ margin-top:40px; }
     .stills-stage .s-meta{ padding:6px 16px; font-size:11px; gap:16px; }
     .still-zone{ bottom:26px; }
-    .still-zone .arrow{ width:38px; height:54px; margin:0 10px; }
+    .still-zone .arrow{ width:40px; height:40px; margin:0 10px; border-width:1px; }
     .spec{ margin-top:40px; }
     .spec h3, .credits h3, .note-block h3, .stills h3{ font-size:10px; padding:3px 8px 4px; margin-bottom:14px; }
     .spec th, .spec td{ padding:10px 0; font-size:14px; border-top-width:1px; }
@@ -897,11 +918,15 @@
     .pg-card:hover .thumb-wrap, .pg-card.active .thumb-wrap{ outline-width:2px; outline-offset:-2px; }
   }
   @media (hover:none){
-    .still-zone .arrow{ opacity:.45; }
+    .still-zone .arrow{ opacity:.85; }
+    .still-zone:disabled .arrow{ opacity:.22; }
   }
   @media (prefers-reduced-motion: reduce){
     .video-area img{ transition:none; }
     .still-zone .arrow{ transition:none; }
+    .still-zone.prev:hover .arrow, .still-zone.prev:focus-visible .arrow,
+    .still-zone.next:hover .arrow, .still-zone.next:focus-visible .arrow,
+    .still-zone.prev:active .arrow, .still-zone.next:active .arrow{ transform:none; }
     .work-card .title-line{ transition:none; }
     .pg-card .thumb-wrap img{ transition:none; }
     .boot{ transition:none; }
