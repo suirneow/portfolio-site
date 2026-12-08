@@ -386,6 +386,7 @@
   }
   .stills-stage img{
     width:100%; height:100%; object-fit:cover;
+    cursor:pointer;
   }
   .stills-stage .s-meta{
     position:absolute; left:0; right:0; bottom:0; z-index:3;
@@ -1999,6 +2000,17 @@
   }
   document.getElementById("still-prev").addEventListener("click", function(){ stepStill(-1); });
   document.getElementById("still-next").addEventListener("click", function(){ stepStill(1); });
+  /* click / tap on the stage image itself: right half goes next,
+     left half goes back, judged by the click position relative to
+     the image's displayed width. No overlay controls are drawn —
+     the image stays visually bare. */
+  var stillStageImg = document.getElementById("d-still-img");
+  stillStageImg.addEventListener("click", function(ev){
+    var rect = stillStageImg.getBoundingClientRect();
+    if (!rect.width) return;
+    var rel = (ev.clientX - rect.left) / rect.width;
+    stepStill(rel >= 0.5 ? 1 : -1);
+  });
   document.addEventListener("keydown", function(ev){
     if (currentPage !== "works" || !currentId) return;
     if (lightbox.classList.contains("open")) return;
