@@ -398,23 +398,12 @@
     font-family:var(--font-mono); font-size:18.6px; letter-spacing:.08em; text-transform:uppercase;
     line-height:1; white-space:nowrap;
     margin:0 16px;
-    color:#E6E6EF;
+    color:#FFFFFF;
     pointer-events:none;
   }
   .still-zone:hover .term-btn,
   .still-zone:focus-visible .term-btn{
-    color:#FFFFFF;
-    mix-blend-mode:difference;
-  }
-  .still-zone:disabled{ cursor:default; }
-  .still-zone:disabled .term-btn{
-    color:rgba(230,230,239,.32);
-    mix-blend-mode:normal;
-  }
-  .still-zone:disabled:hover .term-btn,
-  .still-zone:disabled:focus-visible .term-btn{
-    color:rgba(230,230,239,.32);
-    mix-blend-mode:normal;
+    opacity:.5;
   }
   .stills-stage .s-meta{
     position:absolute; left:0; right:0; bottom:0; z-index:3;
@@ -1988,7 +1977,7 @@
   });
 
   /* ----- stills gallery : one photo at a time, click the left /
-     right half of the image to step; stops at both ends (no loop) ----- */
+     right half of the image to step; wraps around at both ends ----- */
   var stillIdx = 0;
   /* fetch every still of the opened work into the browser cache;
      the Image objects are kept in stillPreloads so they are not
@@ -2006,15 +1995,13 @@
   function renderStill(){
     var w = findWork(currentId);
     if (!w || !w.images || !w.images.length) return;
-    if (stillIdx < 0) stillIdx = 0;
-    if (stillIdx > w.images.length - 1) stillIdx = w.images.length - 1;
+    var len = w.images.length;
+    stillIdx = ((stillIdx % len) + len) % len;
     var img = document.getElementById("d-still-img");
     img.src = w.images[stillIdx];
     img.alt = w.title + "（" + w.title_en + "）のスチル " + (stillIdx + 1) + " / " + w.images.length;
     document.getElementById("d-still-cur").textContent = ("0" + (stillIdx + 1)).slice(-2);
     document.getElementById("d-still-total").textContent = ("0" + w.images.length).slice(-2);
-    document.getElementById("still-prev").disabled = stillIdx <= 0;
-    document.getElementById("still-next").disabled = stillIdx >= w.images.length - 1;
   }
   function stepStill(dir){
     stillIdx += dir;
