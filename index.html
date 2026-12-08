@@ -99,7 +99,11 @@
   }
   .layout.explorer-closed{ grid-template-columns:44.2px minmax(0,1fr); }
   .layout.explorer-closed .explorer{ display:none; }
-  .content{ min-width:0; }
+  /* the content column is placed explicitly, never by auto-placement:
+     the activity bar / explorer are display:none in some states, and
+     an auto-placed .content would fall into the first (44.2px) track */
+  .content{ min-width:0; grid-column:3; }
+  .layout.explorer-closed .content{ grid-column:2; }
 
   /* activity bar — thin strip at the far left, explorer toggle lives here */
   .activitybar{
@@ -669,7 +673,12 @@
     }
     .tabbar::-webkit-scrollbar{ display:none; }
     .tabbar .tab{ padding:10.4px 11.7px; font-size:15px; white-space:nowrap; flex:0 0 auto; }
-    .layout{ grid-template-columns:1fr; }
+    /* single column on narrow screens — this must also override
+       .layout.explorer-closed (more specific than .layout alone),
+       otherwise the closed-state 44.2px + 1fr tracks survive here and
+       .content, the only visible grid item, lands in the 44.2px track */
+    .layout, .layout.explorer-closed{ grid-template-columns:minmax(0,1fr); }
+    .layout .content, .layout.explorer-closed .content{ grid-column:1 / -1; }
     .activitybar{ display:none; }
     .explorer{ display:none; }
     .statusbar{ padding-left:13px; padding-right:13px; }
