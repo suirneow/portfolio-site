@@ -1908,9 +1908,13 @@
       setPlaying(false);
     }
 
-    /* stills gallery restarts at the first photo for each work */
+    /* stills gallery restarts at the first photo for each work,
+       and every still is preloaded up front (off-DOM Image objects
+       warm the browser cache), so stepping through the gallery
+       never waits on a fresh fetch */
     stillIdx = 0;
     renderStill();
+    preloadStills(w);
 
     document.getElementById("d-year").textContent = w.year;
     document.getElementById("d-category").textContent = w.category;
@@ -1980,6 +1984,19 @@
   /* ----- stills gallery : one photo at a time, click the left /
      right half of the image to step; stops at both ends (no loop) ----- */
   var stillIdx = 0;
+  /* fetch every still of the opened work into the browser cache;
+     the Image objects are kept in stillPreloads so they are not
+     garbage-collected before their loads finish */
+  var stillPreloads = [];
+  function preloadStills(w){
+    stillPreloads = [];
+    if (!w || !w.images) return;
+    w.images.forEach(function(src){
+      var im = new Image();
+      im.src = src;
+      stillPreloads.push(im);
+    });
+  }
   function renderStill(){
     var w = findWork(currentId);
     if (!w || !w.images || !w.images.length) return;
