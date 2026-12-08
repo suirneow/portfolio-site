@@ -657,6 +657,73 @@
     font-family:var(--font-jp); font-size:18.2px; line-height:1.95; color:var(--muted);
   }
 
+  /* ---------- boot : terminal loading (first paint only) ----------
+     One black terminal sheet, nothing else: a prompt line, six log
+     lines, one block progress bar. Same grammar as the rest of the
+     site — Share Tech Mono, flat black #0A0A0E, light text, and the
+     accent spent once, on the prompt mark and the percentage.
+     It is not a splash / entry page: when the bar reaches 100% the
+     sheet fades straight onto whatever view the URL asks for
+     (works index, a #works-0002 file, a #paper-0001 article). */
+  .boot{
+    position:fixed; inset:0; z-index:100;
+    background:var(--dark); color:#E6E6EF;
+    font-family:var(--font-mono);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px 20.8px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-sizing:border-box;
+    transition:opacity .38s ease;
+  }
+  .boot.done{ opacity:0; pointer-events:none; }
+  body.booting{ overflow:hidden; }
+  .boot-inner{ width:100%; max-width:560px; }
+  .boot-line{
+    font-size:15.6px; line-height:1.7; letter-spacing:.02em;
+    white-space:pre-wrap; overflow-wrap:anywhere; min-height:1.7em;
+  }
+  .boot-prompt .boot-host{ color:rgba(230,230,239,.62); }
+  .boot-prompt .boot-mark{ color:var(--accent); }
+  .boot-caret{
+    display:inline-block; width:.62em; height:1.05em; margin-left:2px;
+    background:#E6E6EF; vertical-align:text-bottom;
+    animation:boot-blink 1s steps(1) infinite;
+  }
+  @keyframes boot-blink{ 0%,55%{ opacity:1; } 56%,100%{ opacity:0; } }
+  .boot-log{ margin-top:20.8px; min-height:calc(1.7em * 6); }
+  .boot-log .boot-line{ color:rgba(230,230,239,.62); opacity:0; }
+  .boot-log .boot-line.on{ opacity:1; }
+  .boot-log .boot-ok{ color:#E6E6EF; }
+  .boot-log .boot-ready{ color:#E6E6EF; }
+  .boot-progress{
+    margin-top:26px; display:flex; align-items:baseline; gap:15.6px; flex-wrap:wrap;
+    font-size:15.6px; line-height:1.7; letter-spacing:.06em;
+  }
+  .boot-bar{ color:#E6E6EF; white-space:nowrap; }
+  .boot-pct{ color:var(--accent); min-width:3.2em; }
+  .boot-skip{
+    margin-top:36.4px; padding:10.4px 2.6px; min-height:44.2px;
+    font-family:var(--font-mono); font-size:13px; letter-spacing:.08em;
+    color:rgba(230,230,239,.45); text-transform:lowercase;
+  }
+  .boot-skip:hover{ color:#E6E6EF; text-decoration:underline; text-underline-offset:5.2px; }
+  .boot-skip:focus-visible{ outline-color:#E6E6EF; }
+  @media (max-width:988px){
+    .boot{ padding:20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .boot-line{ font-size:12.5px; }
+    .boot-log{ margin-top:16px; }
+    .boot-progress{ margin-top:20px; font-size:12.5px; gap:12px; }
+    .boot-skip{ margin-top:28px; font-size:11px; padding:8px 2px; min-height:38px; }
+  }
+  @media print{ .boot{ display:none !important; } }
+
+  /* ---------- view transitions : same cut as the boot exit ----------
+     Page / file switches reuse the boot's plain fade — no slide, no
+     lift — so moving between tabs feels like the terminal handing
+     over to the page, not like a separate effect. */
+  .page-view.open, #detail-view.open, #wp-article-view.open{ animation:view-in .22s ease both; }
+  #index-view:not(.hidden), #wp-list-view:not(.hidden){ animation:view-in .22s ease both; }
+  @keyframes view-in{ from{ opacity:0; } to{ opacity:1; } }
+
   /* ---------- responsive ---------- */
   @media (max-width:1331.2px){
     .works-grid{ grid-template-columns:repeat(3,1fr); }
@@ -837,10 +904,35 @@
     .still-zone .arrow{ transition:none; }
     .work-card .title-line{ transition:none; }
     .pg-card .thumb-wrap img{ transition:none; }
+    .boot{ transition:none; }
+    .boot-caret{ animation:none; }
+    .page-view.open, #detail-view.open, #wp-article-view.open,
+    #index-view:not(.hidden), #wp-list-view:not(.hidden){ animation:none; }
   }
 </style>
 </head>
 <body>
+<!-- terminal boot : covers the first paint, then fades straight
+     onto the site itself (no entry / title screen in between) -->
+<div class="boot" id="boot" role="status" aria-label="loading">
+  <div class="boot-inner">
+    <p class="boot-line boot-prompt"><span class="boot-host">suimeow@tokyo</span><span class="boot-mark">:~$</span> <span id="boot-cmd"></span><span class="boot-caret" id="boot-caret" aria-hidden="true"></span></p>
+    <div class="boot-log" id="boot-log" aria-hidden="true">
+      <p class="boot-line" data-boot-log>init suimeow.tokyo <span class="boot-ok">ok</span></p>
+      <p class="boot-line" data-boot-log>parse works — 002 <span class="boot-ok">ok</span></p>
+      <p class="boot-line" data-boot-log>parse posts — 003 <span class="boot-ok">ok</span></p>
+      <p class="boot-line" data-boot-log>load playground — 004 <span class="boot-ok">ok</span></p>
+      <p class="boot-line" data-boot-log>embed thumbnails <span class="boot-ok">ok</span></p>
+      <p class="boot-line boot-ready" data-boot-log>ready</p>
+    </div>
+    <p class="boot-progress">
+      <span class="boot-bar" id="boot-bar" aria-hidden="true"></span>
+      <span class="boot-pct" id="boot-pct">0%</span>
+    </p>
+    <button type="button" class="boot-skip" id="boot-skip">skip &rarr;</button>
+  </div>
+</div>
+
 <div class="wrap">
 
   <header class="site-head">
@@ -2128,6 +2220,93 @@
     var ppost = findPostById(("0000" + parseInt(pm[1], 10)).slice(-4));
     if (ppost) openPost(ppost.file, false);
   }
+</script>
+
+<script>
+  /* ----- terminal boot : type the command, run six log lines and a
+     block progress bar, then fade straight onto the site. There is
+     no entry screen after it. Click / skip button / Enter / Escape
+     cuts it short; prefers-reduced-motion skips the whole sequence.
+     A hard fallback removes the sheet after 6s whatever happens,
+     so it can never trap the page underneath. ----- */
+  (function(){
+    var boot = document.getElementById("boot");
+    if (!boot) return;
+    var cmdEl = document.getElementById("boot-cmd");
+    var barEl = document.getElementById("boot-bar");
+    var pctEl = document.getElementById("boot-pct");
+    var logLines = boot.querySelectorAll("[data-boot-log]");
+    var timers = [];
+    var finished = false;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    document.body.classList.add("booting");
+
+    function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+    function renderBar(pct){
+      var total = 20, filled = Math.round(pct / 100 * total), out = "";
+      for (var i = 0; i < total; i++) out += i < filled ? "\u2588" : "\u2591";
+      barEl.textContent = out;
+      pctEl.textContent = pct + "%";
+    }
+    function finish(){
+      if (finished) return;
+      finished = true;
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      renderBar(100);
+      for (var j = 0; j < logLines.length; j++) logLines[j].classList.add("on");
+      boot.classList.add("done");
+      document.body.classList.remove("booting");
+      later(function(){ if (boot.parentNode) boot.parentNode.removeChild(boot); }, reduce ? 0 : 420);
+    }
+    /* safety net: never leave the terminal covering the site */
+    later(finish, 6000);
+
+    document.getElementById("boot-skip").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      finish();
+    });
+    boot.addEventListener("click", finish);
+    document.addEventListener("keydown", function bootKey(ev){
+      if (finished){ document.removeEventListener("keydown", bootKey); return; }
+      if (ev.key === "Enter" || ev.key === "Escape" || ev.key === " "){
+        ev.preventDefault();
+        finish();
+        document.removeEventListener("keydown", bootKey);
+      }
+    });
+
+    if (reduce){ finish(); return; }
+
+    renderBar(0);
+
+    /* 1 — the command is typed at the prompt */
+    var cmd = "suimeow build", ci = 0;
+    (function typeCmd(){
+      if (finished) return;
+      ci++;
+      cmdEl.textContent = cmd.slice(0, ci);
+      if (ci < cmd.length) later(typeCmd, 52);
+    })();
+
+    /* 2 — log lines and the bar run together, ~2.4s in total */
+    var startAt = 620, stepMs = 290;
+    for (var k = 0; k < logLines.length; k++){
+      (function(line, at){
+        later(function(){ line.classList.add("on"); }, at);
+      })(logLines[k], startAt + k * stepMs);
+    }
+    var barStart = null, barDur = startAt + logLines.length * stepMs - 160;
+    function tickBar(ts){
+      if (finished) return;
+      if (barStart === null) barStart = ts;
+      var p = Math.min(100, Math.round((ts - barStart) / barDur * 100));
+      renderBar(p);
+      if (p < 100) requestAnimationFrame(tickBar);
+      else later(finish, 240);
+    }
+    later(function(){ requestAnimationFrame(tickBar); }, 340);
+  })();
 </script>
 </body>
 </html>
