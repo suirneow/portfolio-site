@@ -848,9 +848,9 @@
     <a href="#" class="tab" role="tab" aria-selected="false" data-nav="contact">contact</a>
   </div>
 
-  <div class="layout" id="layout">
+  <div class="layout explorer-closed" id="layout">
     <div class="activitybar" aria-label="activity bar">
-      <button type="button" class="act-btn active" id="explorer-toggle" aria-expanded="true" aria-controls="explorer-panel" title="explorer (ctrl+b / cmd+b)">
+      <button type="button" class="act-btn" id="explorer-toggle" aria-expanded="false" aria-controls="explorer-panel" title="explorer (ctrl+b / cmd+b)">
         <svg width="23.4" height="23.4" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.6" y="2.4" width="14.8" height="13.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.6 2.4 V15.6" stroke="currentColor" stroke-width="1.3"/><path d="M3.6 5.4 h1.4 M3.6 8.2 h1.4" stroke="currentColor" stroke-width="1.3"/></svg>
       </button>
     </div>
@@ -882,7 +882,7 @@
 
       <div class="index-foot">
         <span>— end of list</span>
-        <span>001 — 002</span>
+        <span>0001 — 0002</span>
       </div>
     </section>
   </main>
@@ -1174,7 +1174,7 @@
      video / software / role / note / credits. */
   var WORKS = [
     {
-      id: "002",
+      id: "0002",
       title: "Draft-coverpage",
       title_en: "DRAFT-COVERPAGE",
       year: 2026,
@@ -1198,7 +1198,7 @@
       ]
     },
     {
-      id: "001",
+      id: "0001",
       title: "Camouflaged",
       title_en: "CAMOUFLAGED",
       year: 2026,
@@ -1241,6 +1241,7 @@
      body holds the rendered HTML of each .md file. */
   var POSTS = [
     {
+      id: "0001",
       file: "portfolio-open.md",
       date: "2026-12-07",
       title: "\u30dd\u30fc\u30c8\u30d5\u30a9\u30ea\u30aa\u30b5\u30a4\u30c8\u3092\u958b\u8a2d\u3057\u307e\u3057\u305f",
@@ -1302,6 +1303,10 @@
   }
   function findPost(file){
     for (var i = 0; i < POSTS.length; i++) if (POSTS[i].file === file) return POSTS[i];
+    return null;
+  }
+  function findPostById(id){
+    for (var i = 0; i < POSTS.length; i++) if (POSTS[i].id === id) return POSTS[i];
     return null;
   }
   function findPg(id){
@@ -1510,7 +1515,7 @@
       items.forEach(function(w){
         var a = document.createElement("a");
         a.className = "work-card";
-        a.href = "#work-" + w.id;
+        a.href = "#works-" + w.id;
         a.setAttribute("aria-label", w.title + " — " + w.title_en);
         a.innerHTML =
           '<span class="thumb-wrap"><img class="thumb" src="' + w.thumbnail + '" alt="' + w.title + '（' + w.title_en + '）のサムネイル" loading="lazy" decoding="async" /></span>' +
@@ -1696,7 +1701,7 @@
       f.className = "t-file";
       f.setAttribute("data-post-id", p.file);
       f.textContent = p.file;
-      f.addEventListener("click", function(){ openPost(p.file); });
+      f.addEventListener("click", function(){ openPost(p.file, true); });
       postsFolder.wrap.appendChild(f);
     });
     treeEl.appendChild(postsFolder.wrap);
@@ -1836,7 +1841,7 @@
 
     showPage("works");
     if (pushHash){
-      try { history.replaceState(null, "", "#work-" + id); } catch(e){}
+      try { history.replaceState(null, "", "#works-" + id); } catch(e){}
     }
     window.scrollTo(0, 0);
   }
@@ -1991,13 +1996,13 @@
         '<span class="wp-main"><span class="wp-title"></span><span class="wp-file">posts/' + p.file + '</span></span>' +
         '<span class="wp-tags">' + p.tags.map(function(t){ return "#" + t; }).join(" ") + '</span>';
       b.querySelector(".wp-title").textContent = p.title;
-      b.addEventListener("click", function(){ openPost(p.file); });
+      b.addEventListener("click", function(){ openPost(p.file, true); });
       list.appendChild(b);
     });
     document.getElementById("wp-count").textContent = pad(POSTS.length);
   }
 
-  function openPost(file){
+  function openPost(file, pushHash){
     var p = findPost(file);
     if (!p) return;
     currentPost = file;
@@ -2024,12 +2029,16 @@
     }
     showFileTab("post", file, p.file);
     showPage("whitepaper");
+    if (pushHash){
+      try { history.replaceState(null, "", "#paper-" + p.id); } catch(e){}
+    }
     window.scrollTo(0, 0);
   }
   function closePost(){
     currentPost = null;
     if (fileTabKind === "post") hideFileTab();
     showPage("whitepaper");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
     window.scrollTo(0, 0);
   }
   document.getElementById("wp-back-btn").addEventListener("click", closePost);
@@ -2077,7 +2086,7 @@
   /* ----- explorer show / hide (activity bar button, ctrl+b / cmd+b) ----- */
   var layoutEl = document.getElementById("layout");
   var explorerToggle = document.getElementById("explorer-toggle");
-  var explorerOpen = true;
+  var explorerOpen = false;
   function setExplorer(open){
     explorerOpen = open;
     layoutEl.classList.toggle("explorer-closed", !open);
@@ -2098,8 +2107,18 @@
   renderPlayground();
   renderWpList();
   showPage("works");
-  var m = /#work-(\d{3})/.exec(location.hash || "");
-  if (m) openDetail(m[1], false);
+  /* deep links: #works-0002 opens that work, #paper-0001 opens that
+     post. Older 3-digit / singular forms (#work-002) still resolve. */
+  var wm = /#works?-(\d+)/.exec(location.hash || "");
+  if (wm){
+    var wid = ("0000" + parseInt(wm[1], 10)).slice(-4);
+    if (findWork(wid)) openDetail(wid, false);
+  }
+  var pm = /#paper-(\d+)/.exec(location.hash || "");
+  if (pm){
+    var ppost = findPostById(("0000" + parseInt(pm[1], 10)).slice(-4));
+    if (ppost) openPost(ppost.file, false);
+  }
 </script>
 </body>
 </html>
