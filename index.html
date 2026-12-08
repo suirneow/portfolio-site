@@ -766,7 +766,8 @@
     .site-foot{ padding:15.6px 15.6px 16.9px; }
   }
   @media (max-width:676px){
-    .pg-grid{ grid-template-columns:repeat(1,1fr); gap:3.9px; }
+    /* playground never drops below two columns, even on phones */
+    .pg-grid{ grid-template-columns:repeat(2,1fr); gap:3.9px; }
   }
   /* mobile scale-down : undo the 1.3x global enlargement below the
      mobile breakpoint only (PC keeps the enlarged size). Values are
