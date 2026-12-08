@@ -379,7 +379,7 @@
     }
   }
 
-  /* ---------- detail : stills gallery (click zones) ---------- */
+  /* ---------- detail : stills gallery ---------- */
   .stills{ margin-top:52px; }
   .stills-stage{
     background:var(--dark); aspect-ratio:16/9; position:relative; overflow:hidden;
@@ -387,31 +387,22 @@
   .stills-stage img{
     width:100%; height:100%; object-fit:cover;
   }
-  .still-zone{
-    position:absolute; top:0; bottom:33.8px; width:50%;
-    display:flex; align-items:center;
-    padding:0; z-index:2;
-  }
-  .still-zone.prev{ left:0; justify-content:flex-start; cursor:pointer; }
-  .still-zone.next{ right:0; justify-content:flex-end; cursor:pointer; }
-  .still-zone .term-btn{
-    font-family:var(--font-mono); font-size:16px; letter-spacing:.08em; text-transform:uppercase;
-    line-height:1; white-space:nowrap;
-    margin:0 16px;
-    color:#FFFFFF;
-    pointer-events:none;
-  }
-  .still-zone:hover .term-btn,
-  .still-zone:focus-visible .term-btn{
-    opacity:.5;
-  }
   .stills-stage .s-meta{
     position:absolute; left:0; right:0; bottom:0; z-index:3;
-    display:flex; justify-content:space-between; gap:20.8px; padding:7.8px 20.8px;
+    display:flex; justify-content:space-between; align-items:center; gap:20.8px; padding:7.8px 20.8px;
     background:rgba(10,10,14,.72);
     font-family:var(--font-mono); font-size:14.3px; letter-spacing:.12em; text-transform:uppercase; color:#fff;
   }
   .stills-stage .s-count b{ font-weight:400; color:#fff; }
+  /* prev / next sit outside the image, flanking the counter in the
+     meta row: bare < > glyphs in the same mono, size and color as
+     the counter itself; hover just fades them */
+  .stills-stage .s-nav-wrap{ display:inline-flex; align-items:center; gap:10.4px; }
+  .stills-stage .s-nav{
+    font:inherit; color:#fff; line-height:1;
+    padding:3.9px 5.2px; margin:-3.9px 0;
+  }
+  .stills-stage .s-nav:hover{ opacity:.5; }
 
   .spec{ margin-top:52px; }
   .spec h3, .credits h3, .note-block h3, .stills h3{
@@ -829,8 +820,8 @@
     .graphic-area .g-meta{ padding:10px 2px 0; font-size:11px; gap:16px; }
     .stills{ margin-top:40px; }
     .stills-stage .s-meta{ padding:6px 16px; font-size:11px; gap:16px; }
-    .still-zone{ bottom:26px; }
-    .still-zone .term-btn{ font-size:11px; margin:0 10px; }
+    .stills-stage .s-nav-wrap{ gap:8px; }
+    .stills-stage .s-nav{ padding:3px 4px; margin:-3px 0; }
     .spec{ margin-top:40px; }
     .spec h3, .credits h3, .note-block h3, .stills h3{ font-size:10px; padding:3px 8px 4px; margin-bottom:14px; }
     .spec th, .spec td{ padding:10px 0; font-size:14px; border-top-width:1px; }
@@ -1030,15 +1021,13 @@
       <h3>stills</h3>
       <figure class="stills-stage" id="stills-stage">
         <img id="d-still-img" src="https://dl.dropboxusercontent.com/scl/fi/wtym0hqzpae6l8yggd3zs/thumbnail.png?rlkey=11bqhaamrk878geq2q6s50iby" alt="" loading="lazy" decoding="async" />
-        <button type="button" class="still-zone prev" id="still-prev" aria-label="前の写真">
-          <span class="term-btn" aria-hidden="true">[ prev ]</span>
-        </button>
-        <button type="button" class="still-zone next" id="still-next" aria-label="次の写真">
-          <span class="term-btn" aria-hidden="true">[ next ]</span>
-        </button>
         <figcaption class="s-meta">
           <span>stills</span>
-          <span class="s-count"><b id="d-still-cur">01</b> / <span id="d-still-total">04</span></span>
+          <span class="s-nav-wrap">
+            <button type="button" class="s-nav" id="still-prev" aria-label="前の写真">&lt;</button>
+            <span class="s-count"><b id="d-still-cur">01</b> / <span id="d-still-total">04</span></span>
+            <button type="button" class="s-nav" id="still-next" aria-label="次の写真">&gt;</button>
+          </span>
         </figcaption>
       </figure>
     </section>
@@ -1976,8 +1965,9 @@
     if (w) openYearList(w.year);
   });
 
-  /* ----- stills gallery : one photo at a time, click the left /
-     right half of the image to step; wraps around at both ends ----- */
+  /* ----- stills gallery : one photo at a time, stepped with the
+     < / > buttons flanking the counter in the meta row (or the
+     arrow keys); wraps around at both ends ----- */
   var stillIdx = 0;
   /* fetch every still of the opened work into the browser cache;
      the Image objects are kept in stillPreloads so they are not
