@@ -1046,6 +1046,54 @@
     padding:6px 0;
   }
   .console-form input::placeholder{ color:var(--faint); }
+
+  /* ref auth state — typing "ref" inverts the whole panel to the
+     site's black (the boot sheet / status bar tone) and the input
+     line becomes a user id prompt: a flat yellow label, light
+     tracked-out type, a hairline rule above it, and a little more
+     air in the log. Same two tones + the one yellow the boot
+     already spends; square corners, no shadow, no gradient.
+     Refused ids drop straight back to the light panel. */
+  /* only the tones cross-fade; the log height snaps, so the
+     scroll position is correct the moment the state flips */
+  .console-panel{ transition:background-color .35s ease, color .35s ease; }
+  .console-panel.auth-mode{
+    background:var(--dark); color:#E6E6EF;
+    border-top-color:var(--dark);
+  }
+  .console-panel.auth-mode .console-head{ background:rgba(255,255,255,.07); }
+  .console-panel.auth-mode .console-head .c-tab{ color:rgba(230,230,239,.45); }
+  .console-panel.auth-mode .console-head .c-tab:hover{ color:#E6E6EF; }
+  .console-panel.auth-mode .console-head .c-tab[aria-pressed="true"]{
+    background:var(--dark); color:#E6E6EF;
+  }
+  .console-panel.auth-mode .console-head .c-act{ color:rgba(230,230,239,.45); }
+  .console-panel.auth-mode .console-head .c-act:hover{ color:#E6E6EF; }
+  .console-panel.auth-mode .console-body{ height:132px; }
+  .console-panel.auth-mode .console-line .c-time{ color:rgba(230,230,239,.4); }
+  .console-panel.auth-mode .console-line .c-prompt{ color:#FFFF54; }
+  .console-panel.auth-mode .console-line.c-dim{ color:rgba(230,230,239,.62); }
+  .console-panel.auth-mode .console-line.c-err{ color:#FF9D94; }
+  .console-panel.auth-mode .console-form{
+    margin:0 10px; padding:12px 0 16px;
+    border-top:1.3px solid rgba(230,230,239,.22);
+    font-size:14px; gap:12px;
+  }
+  .console-panel.auth-mode .console-form .c-prompt{
+    background:#FFFF54; color:#0A0A0E;
+    padding:2px 8px; letter-spacing:.04em;
+  }
+  .console-panel.auth-mode .console-form input{
+    color:#E6E6EF; caret-color:#FFFF54; letter-spacing:.12em;
+  }
+  .console-panel.auth-mode .console-form input:disabled{ opacity:.55; }
+  @media (max-width:988px){
+    .console-panel.auth-mode .console-body{ height:116px; }
+    .console-panel.auth-mode .console-form{ padding:10px 0 14px; font-size:13px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .console-panel{ transition:none; }
+  }
   .statusbar .sb-console{
     font:inherit; letter-spacing:inherit; color:#fff; padding:2px 4px;
   }
@@ -2634,22 +2682,36 @@
       return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    /* ----- ref password prompt -----
-       "ref" (or "refs") switches the input line to a masked
-       Password? prompt; Enter then navigates to /refs/. The
-       typed value is never checked, logged, kept in history,
-       stored, or sent anywhere — it is discarded on submit.
-       The real check is the decryption gate on the refs page
-       itself, so no password lives in this code. */
-    var awaitingPassword = false;
-    function setPasswordMode(on){
-      awaitingPassword = on;
-      promptEl.textContent = on ? "Password?" : "suimeow@tokyo:~$";
-      input.type = on ? "password" : "text";
+    /* ----- ref user id prompt -----
+       "ref" (or "refs") switches the panel to its dark auth
+       state and the input line to a "user id:" prompt. Only
+       "guest" and "suimeow" are accepted; anything else is
+       refused with an error and the normal prompt returns.
+       The check is client-side by design — the ids are not a
+       secret — and an accepted id is sent to /refs/, whose
+       own password gate does the real check. */
+    var awaitingUserId = false;
+    function setUserIdMode(on){
+      awaitingUserId = on;
+      panel.classList.toggle("auth-mode", on);
+      if (!on) panel.classList.remove("auth-ok");
+      promptEl.textContent = on ? "user id:" : "suimeow@tokyo:~$";
+      input.type = "text";
       input.placeholder = on ? "" : "help";
-      input.setAttribute("aria-label", on ? "password" : "console command");
+      input.setAttribute("aria-label", on ? "user id" : "console command");
       input.value = "";
-      if (on) input.focus();
+      input.disabled = false;
+      if (on){
+        input.focus();
+        /* the panel grows as it inverts — bring the whole auth
+           state (log tail + user id line) into view, and re-pin
+           the log to its last line once the height settles */
+        panel.scrollIntoView({ block: "end" });
+        window.setTimeout(function(){
+          bodyEl.scrollTop = bodyEl.scrollHeight;
+          panel.scrollIntoView({ block: "end" });
+        }, 380);
+      }
     }
 
 
@@ -2679,8 +2741,9 @@
         }).join("");
       } else {
         html = logs.map(function(entry){
-          if (entry.pw){
-            return '<p class="console-line"><span class="c-prompt">Password?</span></p>';
+          if (entry.uid !== undefined){
+            return '<p class="console-line"><span class="c-prompt">user id:</span> ' +
+              esc(entry.uid) + "</p>";
           }
           if (entry.cmd){
             return '<p class="console-line"><span class="c-prompt">suimeow@tokyo:~$</span> ' +
@@ -2704,7 +2767,7 @@
     var tabs = panel.querySelectorAll("[data-console-tab]");
     tabs.forEach(function(tab){
       tab.addEventListener("click", function(){
-        if (awaitingPassword) setPasswordMode(false);
+        if (awaitingUserId) setUserIdMode(false);
         activeTab = tab.getAttribute("data-console-tab");
         tabs.forEach(function(t){
           t.setAttribute("aria-pressed", t === tab ? "true" : "false");
@@ -2714,7 +2777,7 @@
       });
     });
     clearBtn.addEventListener("click", function(){
-      if (awaitingPassword) setPasswordMode(false);
+      if (awaitingUserId) setUserIdMode(false);
       logs = [];
       renderBody();
       input.focus();
@@ -2724,7 +2787,7 @@
     });
 
     function setPanel(open){
-      if (!open && awaitingPassword) setPasswordMode(false);
+      if (!open && awaitingUserId) setUserIdMode(false);
       panel.hidden = !open;
       sbBtn.setAttribute("aria-pressed", open ? "true" : "false");
       if (open) renderBody();
@@ -2751,7 +2814,7 @@
 
       if (cmd === "help"){
         log("open <page|file>   works / playground / whitepaper / info / contact, or a file name");
-        log("ref                open refs/ — password required");
+        log("ref                open refs/ — user id required");
         log("ls                 list files");
         log("explorer           toggle the explorer");
         log("whoami / date / echo <text>");
@@ -2780,7 +2843,8 @@
         if (post){ openPost(post.file, true); return; }
         log("open: no such file: " + arg, "c-err");
       } else if (cmd === "ref" || cmd === "refs"){
-        setPasswordMode(true);
+        setUserIdMode(true);
+        log("refs/ — authentication required", "c-dim");
       } else if (cmd === "explorer"){
         document.getElementById("explorer-toggle").click();
       } else if (cmd === "whoami"){
@@ -2802,19 +2866,37 @@
     var history = [], histIdx = -1;
     form.addEventListener("submit", function(ev){
       ev.preventDefault();
-      if (awaitingPassword){
-        /* discard the value unread: no check, no log, no history,
-           nothing stored or sent — /refs/ does the real check */
-        var entered = input.value.length > 0;
-        setPasswordMode(false);
-        if (!entered){
-          log("ref: cancelled", "c-dim");
+      if (awaitingUserId){
+        var id = input.value.trim();
+        logs.push({ uid: id });
+        if (id === "guest" || id === "suimeow"){
+          /* accepted — hold the dark auth state a beat so the
+             ok line reads, then hand over to refs/, whose own
+             password gate does the real check */
+          awaitingUserId = false;
+          panel.classList.add("auth-ok");
+          input.value = "";
+          input.disabled = true;
+          log("auth ok — opening refs/");
           renderBody();
+          window.setTimeout(function(){
+            window.location.href = "https://suimeow.tokyo/refs/";
+          }, 650);
+          /* if the navigation never happens, restore the panel
+             instead of leaving a dead auth screen behind */
+          window.setTimeout(function(){
+            if (panel.classList.contains("auth-ok")){
+              setUserIdMode(false);
+              log("ref: could not open refs/", "c-err");
+              renderBody();
+            }
+          }, 5000);
           return;
         }
-        logs.push({ pw: true });
+        setUserIdMode(false);
+        log("ref: unknown user id — access denied", "c-err");
         renderBody();
-        window.location.href = "https://suimeow.tokyo/refs/";
+        input.focus();
         return;
       }
       var value = input.value.trim();
@@ -2828,14 +2910,14 @@
       renderBody();
     });
     input.addEventListener("keydown", function(ev){
-      if (awaitingPassword){
+      if (awaitingUserId){
         if (ev.key === "Escape" || (ev.ctrlKey && (ev.key === "c" || ev.key === "C"))){
           ev.preventDefault();
-          setPasswordMode(false);
+          setUserIdMode(false);
           log("ref: cancelled", "c-dim");
           renderBody();
         } else if (ev.key === "ArrowUp" || ev.key === "ArrowDown" || ev.key === "Tab"){
-          /* no history recall or completion into the password field */
+          /* no history recall or completion into the user id field */
           ev.preventDefault();
         }
         return;
