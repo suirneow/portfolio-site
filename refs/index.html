@@ -1,5 +1,18 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>refs</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0E;color:#E6E6EF;font-family:sans-serif}form{display:grid;gap:12px;width:min(320px,86vw)}input,button{padding:12px;font-size:16px;border:1px solid #333;background:#111;color:#E6E6EF}button{background:#4808F5;border:0;cursor:pointer}#e{color:#ff7b7b;font-size:13px;min-height:1em}</style></head><body><form id="f"><label>password</label><input id="p" type="password" autocomplete="current-password" autofocus><button>open</button><div id="e"></div></form><script>
-const S="Eb9rrfNvPfR9pol5lqkyhQ==",I="dorULEt2rcqgKXe2",N=8;
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>refs — suimeow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zalando+Sans+Expanded:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0E;color:#E6E6EF;font-family:"Share Tech Mono",monospace}
+main{width:min(420px,88vw)}h1{font-family:"Zalando Sans Expanded",sans-serif;font-size:64px;line-height:1;margin:0 0 8px;letter-spacing:-.02em}h1 span{color:#4808F5}
+.path{font-size:13px;opacity:.6;margin-bottom:40px}.row{display:flex;justify-content:space-between;border-top:1px solid rgba(230,230,239,.25);padding:10px 0;font-size:13px}
+form{margin-top:32px}label{display:block;font-size:12px;letter-spacing:.15em;margin-bottom:8px}
+input{width:100%;padding:14px;font:inherit;font-size:16px;background:transparent;border:1px solid rgba(230,230,239,.4);color:#E6E6EF;outline:none}input:focus{border-color:#4808F5;box-shadow:2px 2px 0 #4808F5}
+button{margin-top:12px;width:100%;padding:14px;font:inherit;font-size:14px;letter-spacing:.15em;background:#E6E6EF;color:#0A0A0E;border:0;cursor:pointer}button:hover{background:#4808F5}
+#e{color:#c00;font-size:13px;min-height:1.2em;margin-top:10px}footer{margin-top:48px;font-size:12px;opacity:.5;display:flex;justify-content:space-between}</style></head>
+<body><main><h1>refs<span>.</span></h1><div class="path">$ open ~/refs — permission denied<br>authentication required.</div>
+<div class="row"><span>access</span><span>password required</span></div><div class="row"><span>contents</span><span>reference collection</span></div>
+<form id="f"><label for="p">suimeow@tokyo:~$ password:</label><input id="p" type="password" autocomplete="current-password" autofocus placeholder="••••••••"><button>OPEN →</button><div id="e"></div></form>
+<footer><span>© 2026 SUIMEOW</span><a href="/" style="color:inherit">← back</a></footer></main>
+<script>
+const S="pCnF+ZuXyEBJ7tX+CeVyMw==",I="qR32g24wvPJ9nQPP",N=8;
 const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 document.getElementById('f').addEventListener('submit',async ev=>{ev.preventDefault();const e=document.getElementById('e');e.textContent='…';
 try{const parts=await Promise.all(Array.from({length:N},(_,i)=>fetch('d'+i+'.txt').then(r=>r.text())));
