@@ -57,9 +57,9 @@
     display:flex; flex-direction:column;
     min-height:100vh; min-height:100dvh;
   }
-  /* text selection : the one specified yellow #FFFF54, nothing else */
-  ::selection{ background-color:#FFFF54 !important; color:#0A0A0E !important; }
-  ::-moz-selection{ background-color:#FFFF54 !important; color:#0A0A0E !important; }
+  /* text selection : the one specified yellow #FFFF00, nothing else */
+  ::selection{ background-color:#FFFF00 !important; color:#0A0A0E !important; }
+  ::-moz-selection{ background-color:#FFFF00 !important; color:#0A0A0E !important; }
   h1,h2,h3,p,ul,dl,dd,figure{ margin:0; padding:0; }
   ul{ list-style:none; }
   a{ color:inherit; }
@@ -635,7 +635,7 @@
   }
   .md .tok-c{ color:rgba(230,230,239,.42); font-style:italic; }
   .md .tok-k{ color:#9D8CFF; }
-  .md .tok-s{ color:#FFFF54; }
+  .md .tok-s{ color:#FFFF00; }
   .md table{
     width:100%; border-collapse:collapse; margin:26px 0;
     font-family:var(--font-jp); font-size:17.6px;
@@ -707,7 +707,7 @@
      One black terminal sheet, nothing else: a prompt line, six log
      lines, one block progress bar. Same grammar as the rest of the
      site — Share Tech Mono, flat black #0A0A0E, light text, and the
-     yellow #FFFF54 spent once, on the prompt mark and the percentage.
+     yellow #FFFF00 spent once, on the prompt mark and the percentage.
      It is not a splash / entry page: when the bar reaches 100% the
      sheet fades straight onto whatever view the URL asks for
      (works index, a #works-0002 file, a #paper-0001 article). */
@@ -728,7 +728,7 @@
     white-space:pre-wrap; overflow-wrap:anywhere; min-height:1.7em;
   }
   .boot-prompt .boot-host{ color:rgba(230,230,239,.62); }
-  .boot-prompt .boot-mark{ color:#FFFF54; }
+  .boot-prompt .boot-mark{ color:#FFFF00; }
   .boot-caret{
     display:inline-block; width:.62em; height:1.05em; margin-left:2px;
     background:#E6E6EF; vertical-align:text-bottom;
@@ -745,7 +745,7 @@
     font-size:15.6px; line-height:1.7; letter-spacing:.06em;
   }
   .boot-bar{ color:#E6E6EF; white-space:nowrap; }
-  .boot-pct{ color:#FFFF54; min-width:3.2em; }
+  .boot-pct{ color:#FFFF00; min-width:3.2em; }
   .boot-skip{
     margin-top:36.4px; padding:10.4px 2.6px; min-height:44.2px;
     font-family:var(--font-mono); font-size:13px; letter-spacing:.08em;
@@ -766,8 +766,8 @@
      Page / file switches reuse the boot's plain fade — no slide, no
      lift — so moving between tabs feels like the terminal handing
      over to the page, not like a separate effect. */
-  .page-view.open, #detail-view.open, #wp-article-view.open{ animation:view-in .22s ease both; }
-  #index-view:not(.hidden), #wp-list-view:not(.hidden){ animation:view-in .22s ease both; }
+  .page-view.open, #detail-view.open, #wp-article-view.open{ animation:view-in .22s ease; }
+  #index-view:not(.hidden), #wp-list-view:not(.hidden){ animation:view-in .22s ease; }
   @keyframes view-in{ from{ opacity:0; } to{ opacity:1; } }
 
   /* ---------- responsive ---------- */
@@ -1072,7 +1072,7 @@
   .console-panel.auth-mode .console-head .c-act:hover{ color:#E6E6EF; }
   .console-panel.auth-mode .console-body{ height:132px; }
   .console-panel.auth-mode .console-line .c-time{ color:rgba(230,230,239,.4); }
-  .console-panel.auth-mode .console-line .c-prompt{ color:#FFFF54; }
+  .console-panel.auth-mode .console-line .c-prompt{ color:#FFFF00; }
   .console-panel.auth-mode .console-line.c-dim{ color:rgba(230,230,239,.62); }
   .console-panel.auth-mode .console-line.c-err{ color:#FF9D94; }
   .console-panel.auth-mode .console-form{
@@ -1081,11 +1081,11 @@
     font-size:14px; gap:12px;
   }
   .console-panel.auth-mode .console-form .c-prompt{
-    background:#FFFF54; color:#0A0A0E;
+    background:#FFFF00; color:#0A0A0E;
     padding:2px 8px; letter-spacing:.04em;
   }
   .console-panel.auth-mode .console-form input{
-    color:#E6E6EF; caret-color:#FFFF54; letter-spacing:.12em;
+    color:#E6E6EF; caret-color:#FFFF00; letter-spacing:.12em;
   }
   .console-panel.auth-mode .console-form input:disabled{ opacity:.55; }
   @media (max-width:988px){
@@ -1130,11 +1130,11 @@
      categories, counts) stays plain text on the page tone:
      no black label bands. No gradients, no shadows, no
      rounded corners. */
-  /* the specified yellow is #FFFF54 (selection, small static
-     marks). Hover alone uses #F8F84F — the tone the selection
+  /* the specified yellow is #FFFF00 (selection, small static
+     marks). Hover alone uses #FFFF00 — the tone the selection
      actually renders as once the browser blends it — so the
      hover face and a text selection read as the same yellow. */
-  :root{ --vivid:#FFFF54; --vivid-hover:#F8F84F; --vivid-plane:#F8F84F; }
+  :root{ --vivid:#FFFF00; --vivid-hover:#FFFF00; --vivid-plane:#FFFF00; }
 
   /* the face : grey plane only, shared by every page head
      (works / playground / whitepaper / info / contact),
@@ -1179,7 +1179,7 @@
   .console-head .c-tab:hover{ background:var(--vivid-hover); color:var(--ink); }
   .console-head .c-tab[aria-pressed="true"]{ box-shadow:inset 0 -3px 0 var(--vivid); }
   .console-head .c-act:hover{ background:var(--vivid-hover); color:var(--ink); }
-  .tree button:hover{ color:var(--ink); background:rgba(248,248,79,.55); }
+  .tree button:hover{ color:var(--ink); background:rgba(255,255,0,.55); }
   .tree .t-file.active, .tree .t-folder.active{
     color:var(--ink); background:var(--vivid);
   }
@@ -1190,7 +1190,7 @@
   .contact-row a:hover{
     background:var(--vivid-hover); color:var(--ink); text-decoration:none;
   }
-  .wp-row:hover{ background:#F8F84F; }
+  .wp-row:hover{ background:#FFFF00; }
   .wp-row:hover .wp-title{ color:var(--ink); }
 
   /* category filter : hover is yellow, the chosen one is
@@ -1341,7 +1341,7 @@
     padding:0;
   }
   .prev-next button:hover:not(:disabled){
-    background:rgba(248,248,79,.45); color:var(--ink);
+    background:rgba(255,255,0,.45); color:var(--ink);
   }
   .prev-next button:hover:not(:disabled) .pn-label{ color:var(--muted); }
 
@@ -1368,20 +1368,62 @@
   }
 
   /* selection, declared last at full priority so no later or
-     injected rule can repaint it: #FFFF54 on every element,
+     injected rule can repaint it: #FFFF00 on every element,
      form fields included — the same yellow as --vivid */
   html body *::selection,
   html body input::selection,
   html body textarea::selection{
-    background-color:#FFFF54 !important;
+    background-color:#FFFF00 !important;
     color:#0A0A0E !important;
   }
   html body *::-moz-selection,
   html body input::-moz-selection,
   html body textarea::-moz-selection{
-    background-color:#FFFF54 !important;
+    background-color:#FFFF00 !important;
     color:#0A0A0E !important;
   }
+  /* ---------- still grain : one frozen sheet, images exempt ----------
+     Trial pass, second form. The same monochrome noise tile,
+     but frozen like a still frame: fixed to the viewport and
+     never stepping, so the pattern holds still while the page
+     scrolls under it. The sheet still lies over the page tone,
+     grey band, text, yellow hover, console and status bar
+     (overlay blend, so hue holds and pure black text stays
+     put), but every image container is lifted above it —
+     thumbnails, the detail video / vimeo / graphic / stills,
+     whitepaper figures — so the works themselves stay clean
+     and only the frame around them carries grain. The
+     thumbnail hover plane, which covers its image whole,
+     carries the same grain locally so its yellow matches the
+     other yellow faces. Boot and lightbox sit above the
+     lifted images; their black grounds took no visible grain
+     anyway. The console command `grain` toggles the sheet for
+     an A/B against the clean frame. */
+  body::after{
+    content:"";
+    position:fixed; inset:0; z-index:200;
+    pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncG type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncB type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+    opacity:.72;
+    mix-blend-mode:overlay;
+  }
+  body.grain-off::after, body.grain-off .thumb-plane::after{ display:none; }
+  /* the works, lifted clear of the sheet */
+  .thumb-wrap, .video-area, .vimeo-area, .graphic-area,
+  .stills-stage, .md img{
+    position:relative; z-index:201;
+  }
+  .thumb-plane::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncG type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncB type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+    opacity:.72;
+    mix-blend-mode:overlay;
+  }
+  .lightbox{ z-index:210; }
+  .boot{ z-index:300; }
+  @media print{ body::after{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -3066,6 +3108,7 @@
         log("ref                open refs/");
         log("ls                 list files");
         log("explorer           toggle the explorer");
+        log("grain [on|off]     toggle the grain");
         log("whoami / date / echo <text>");
         log("clear              clear the console");
         log("exit               close the console panel");
@@ -3096,6 +3139,12 @@
         window.location.href = "https://suimeow.tokyo/refs/";
       } else if (cmd === "explorer"){
         document.getElementById("explorer-toggle").click();
+      } else if (cmd === "grain"){
+        var grainOn = argLow === "on" ? true
+          : argLow === "off" ? false
+          : document.body.classList.contains("grain-off");
+        document.body.classList.toggle("grain-off", !grainOn);
+        log("grain: " + (grainOn ? "on" : "off"));
       } else if (cmd === "whoami"){
         log("suimeow — shunto takaya, motion graphics / 3dcg");
       } else if (cmd === "date"){
@@ -3144,7 +3193,7 @@
             POSTS.map(function(p){ return p.file; }));
         } else {
           prefix = value.toLowerCase();
-          candidates = ["help", "ls", "open", "ref", "explorer", "whoami",
+          candidates = ["help", "ls", "open", "ref", "explorer", "grain", "whoami",
             "date", "echo", "clear", "exit"];
         }
         for (var i = 0; i < candidates.length; i++){
