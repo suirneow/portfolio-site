@@ -55,6 +55,11 @@
     border-top:2px solid var(--yellow);
   }
   .tab .x{ color:var(--bar-dim); }
+  .bar-top .path{
+    align-self:center;
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em;
+    color:var(--bar-dim); text-transform:uppercase; white-space:nowrap;
+  }
 
   /* IDE status bar in the bottom bar */
   .bar-bottom{
@@ -87,10 +92,17 @@
     font-weight:500; letter-spacing:.14em; text-transform:uppercase;
   }
   .logo .sub b{ font-weight:800; }
+  .head-r{ text-align:right; }
   .slashes{
     font-family:var(--mono); font-size:clamp(16px,1.4vw,22px);
     letter-spacing:.1em; padding-top:10px; color:var(--ink-55);
   }
+  .head-meta{
+    margin-top:10px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em;
+    line-height:18px; text-transform:uppercase; color:var(--ink-55);
+  }
+  .head-meta b{ font-weight:400; color:var(--ink); }
 
   /* ---------- middle row ---------- */
   .mid{
@@ -114,6 +126,13 @@
     font-size:clamp(24px,2.2vw,34px); font-weight:600; letter-spacing:.01em; line-height:1.18;
   }
   .login .star{ font-size:18px; font-weight:700; line-height:1; color:var(--yellow); }
+  .login .foot-row{
+    width:100%; display:flex; justify-content:space-between; align-items:flex-end;
+  }
+  .login .enter{
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:rgba(255,255,255,.65); line-height:1;
+  }
   .login:hover{ background:var(--ink); }
   .login:focus-visible{ outline:2px solid var(--blue); outline-offset:3px; }
 
@@ -132,7 +151,6 @@
        at the space actually available so it can never push off-screen. */
     flex:0 1 auto; min-width:3ch; max-width:100%;
   }
-  .field input:focus{ background:var(--yellow); }
   .userrow{ display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0; }
   .bracket{
     flex:0 0 auto;
@@ -162,6 +180,9 @@
     text-transform:uppercase;
   }
   .processing .pct{ font-size:clamp(15px,1.25vw,19px); line-height:1.33; letter-spacing:.04em; }
+  .track{ height:2px; background:var(--ink-18); margin-bottom:12px; }
+  .track i{ display:block; height:100%; width:0; background:var(--ink); transition:width .45s ease; }
+  @media (prefers-reduced-motion:reduce){ .track i{ transition:none; } }
 
   /* ---------- footer ---------- */
   .foot{
@@ -208,7 +229,10 @@
     .screen{ padding:28px 20px 20px; }
     .logo h1{ font-size:56px; line-height:.88; }
     .logo .sub{ font-size:17px; line-height:1.18; }
+    .bar-top .path{ display:none; }
     .slashes{ font-size:18px; padding-top:8px; }
+    .head-meta{ margin-top:8px; }
+    .track{ display:none; }
     .mid{ grid-template-columns:1fr; row-gap:36px; margin-top:42px; }
     .fields{ order:1; gap:29px; }
     .login{ order:2; min-height:84px; padding:16px 18px; }
@@ -235,6 +259,7 @@
 <main class="stage">
   <div class="bar bar-top">
     <div class="tab"><span>refs / login</span><span class="x" aria-hidden="true">×</span></div>
+    <div class="path" aria-hidden="true">suimeow.tokyo / refs</div>
   </div>
 
   <section class="screen">
@@ -243,13 +268,19 @@
         <h1>REFS</h1>
         <div class="sub">Reference <b>77</b></div>
       </div>
-      <div class="slashes" aria-hidden="true">//</div>
+      <div class="head-r">
+        <div class="slashes" aria-hidden="true">//</div>
+        <div class="head-meta">Access — <b>Restricted</b><br>Index — <b>Private</b></div>
+      </div>
     </header>
 
     <form class="mid" id="form" novalidate>
       <button class="login" type="submit" aria-label="Log in">
         <span class="word">Log in</span>
-        <span class="star" aria-hidden="true">*</span>
+        <span class="foot-row">
+          <span class="star" aria-hidden="true">*</span>
+          <span class="enter" aria-hidden="true">↵ Enter</span>
+        </span>
       </button>
 
       <div class="fields">
@@ -266,15 +297,22 @@
         <div class="field">
           <span class="tick" aria-hidden="true"></span>
           <label for="password">Password:</label>
-          <input id="password" name="password" type="text" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="パスワード">
+          <span class="userrow">
+            <span class="bracket" aria-hidden="true">[</span>
+            <input id="password" name="password" type="text" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="パスワード">
+            <span class="bracket" aria-hidden="true">]</span>
+          </span>
         </div>
       </div>
 
       <div class="meta">
         <div class="launch"><span class="gt">&gt;</span><span id="launchText">launch:</span></div>
-        <div class="processing" aria-live="polite">
-          <span id="procLabel">Start<br>Processing</span>
-          <span class="pct" id="procPct">0%</span>
+        <div>
+          <div class="track" aria-hidden="true"><i id="trackFill"></i></div>
+          <div class="processing" aria-live="polite">
+            <span id="procLabel">Start<br>Processing</span>
+            <span class="pct" id="procPct">0%</span>
+          </div>
         </div>
       </div>
     </form>
@@ -289,7 +327,7 @@
 
   <div class="bar bar-bottom">
     <div class="ready"><span class="sq" aria-hidden="true"></span><span>Ready</span></div>
-    <div class="right" aria-hidden="true"><span class="hide-m">UTF-8</span><span>77 refs</span></div>
+    <div class="right" aria-hidden="true"><span class="hide-m">UTF-8</span><span class="hide-m">Private</span><span>77 refs</span></div>
   </div>
 </main>
 
@@ -301,6 +339,7 @@
   var launchText = document.getElementById('launchText');
   var procLabel = document.getElementById('procLabel');
   var procPct = document.getElementById('procPct');
+  var trackFill = document.getElementById('trackFill');
 
 
 
@@ -414,12 +453,14 @@
     if (!username.value.trim()){
       procLabel.innerHTML = 'Username<br>Required';
       procPct.textContent = '0%';
+      trackFill.style.width = '0';
       username.focus({preventScroll:true});
       return;
     }
     if (!realPassword){
       procLabel.innerHTML = 'Password<br>Required';
       procPct.textContent = '0%';
+      trackFill.style.width = '0';
       password.focus({preventScroll:true});
       return;
     }
@@ -427,19 +468,23 @@
     if (user !== 'guest' && user !== 'suimeow'){
       procLabel.innerHTML = 'Access<br>Denied';
       procPct.textContent = '0%';
+      trackFill.style.width = '0';
       username.focus({preventScroll:true});
       return;
     }
     launchText.textContent = 'launch: ' + user;
     procLabel.innerHTML = 'Verifying<br>Password';
     procPct.textContent = '50%';
+    trackFill.style.width = '50%';
     decrypt(realPassword).then(function(html){
       procLabel.innerHTML = 'Access<br>Granted';
       procPct.textContent = '100%';
+      trackFill.style.width = '100%';
       document.open(); document.write(html); document.close();
     }).catch(function(){
       procLabel.innerHTML = 'Access<br>Denied';
       procPct.textContent = '0%';
+      trackFill.style.width = '0';
       password.focus({preventScroll:true});
     });
   });
