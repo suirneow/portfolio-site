@@ -1382,48 +1382,6 @@
     background-color:#FFFF00 !important;
     color:#0A0A0E !important;
   }
-  /* ---------- still grain : one frozen sheet, images exempt ----------
-     Trial pass, second form. The same monochrome noise tile,
-     but frozen like a still frame: fixed to the viewport and
-     never stepping, so the pattern holds still while the page
-     scrolls under it. The sheet still lies over the page tone,
-     grey band, text, yellow hover, console and status bar
-     (overlay blend, so hue holds and pure black text stays
-     put), but every image container is lifted above it —
-     thumbnails, the detail video / vimeo / graphic / stills,
-     whitepaper figures — so the works themselves stay clean
-     and only the frame around them carries grain. The
-     thumbnail hover plane, which covers its image whole,
-     carries the same grain locally so its yellow matches the
-     other yellow faces. Boot and lightbox sit above the
-     lifted images; their black grounds took no visible grain
-     anyway. The console command `grain` toggles the sheet for
-     an A/B against the clean frame. */
-  body::after{
-    content:"";
-    position:fixed; inset:0; z-index:200;
-    pointer-events:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncG type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncB type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size:90px 90px;
-    opacity:.36;
-    mix-blend-mode:overlay;
-  }
-  body.grain-off::after, body.grain-off .thumb-plane::after{ display:none; }
-  /* the works, lifted clear of the sheet */
-  .thumb-wrap, .video-area, .vimeo-area, .graphic-area,
-  .stills-stage, .md img{
-    position:relative; z-index:201;
-  }
-  .thumb-plane::after{
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncG type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncB type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size:90px 90px;
-    opacity:.36;
-    mix-blend-mode:overlay;
-  }
-  .lightbox{ z-index:210; }
-  .boot{ z-index:300; }
-  @media print{ body::after{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -3108,7 +3066,6 @@
         log("ref                open refs/");
         log("ls                 list files");
         log("explorer           toggle the explorer");
-        log("grain [on|off]     toggle the grain");
         log("whoami / date / echo <text>");
         log("clear              clear the console");
         log("exit               close the console panel");
@@ -3139,12 +3096,6 @@
         window.location.href = "https://suimeow.tokyo/refs/";
       } else if (cmd === "explorer"){
         document.getElementById("explorer-toggle").click();
-      } else if (cmd === "grain"){
-        var grainOn = argLow === "on" ? true
-          : argLow === "off" ? false
-          : document.body.classList.contains("grain-off");
-        document.body.classList.toggle("grain-off", !grainOn);
-        log("grain: " + (grainOn ? "on" : "off"));
       } else if (cmd === "whoami"){
         log("suimeow — shunto takaya, motion graphics / 3dcg");
       } else if (cmd === "date"){
@@ -3193,7 +3144,7 @@
             POSTS.map(function(p){ return p.file; }));
         } else {
           prefix = value.toLowerCase();
-          candidates = ["help", "ls", "open", "ref", "explorer", "grain", "whoami",
+          candidates = ["help", "ls", "open", "ref", "explorer", "whoami",
             "date", "echo", "clear", "exit"];
         }
         for (var i = 0; i < candidates.length; i++){
