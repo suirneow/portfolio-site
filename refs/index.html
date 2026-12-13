@@ -1,24 +1,449 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>suimeow.ref</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zalando+Sans+Expanded:wght@700&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0E;color:#E6E6EF;font-family:"Share Tech Mono",monospace}
-main{width:min(420px,88vw)}h1{font-family:"Zalando Sans Expanded",sans-serif;font-size:64px;line-height:1;margin:0 0 8px;letter-spacing:-.02em}h1 span{color:#4808F5}
-.path{font-size:13px;opacity:.6;margin-bottom:40px}.row{display:flex;justify-content:space-between;border-top:1px solid rgba(230,230,239,.25);padding:10px 0;font-size:13px}
-form{margin-top:32px}label{display:block;font-size:12px;letter-spacing:.15em;margin-bottom:8px}
-input{width:100%;padding:14px;font:inherit;font-size:16px;background:transparent;border:1px solid rgba(230,230,239,.4);color:#E6E6EF;outline:none}input:focus{border-color:#4808F5;box-shadow:2px 2px 0 #4808F5}
-button{margin-top:12px;width:100%;padding:14px;font:inherit;font-size:14px;letter-spacing:.15em;background:#E6E6EF;color:#0A0A0E;border:0;cursor:pointer}button:hover{background:#4808F5}
-#e{color:#c00;font-size:13px;min-height:1.2em;margin-top:10px}footer{margin-top:48px;font-size:12px;opacity:.5;display:flex;justify-content:space-between}</style></head>
-<body><main><h1>refs<span>.</span></h1><div class="path">$ open ~/refs — permission denied<br>authentication required.</div>
-<div class="row"><span>access</span><span>password required</span></div><div class="row"><span>contents</span><span>reference collection</span></div>
-<form id="f"><label for="p">suimeow@tokyo:~$ password:</label><input id="p" type="password" autocomplete="current-password" autofocus placeholder="••••••••"><button>OPEN →</button><div id="e"></div></form>
-<footer><span>© 2026 SUIMEOW</span><a href="/" style="color:inherit">← back</a></footer></main>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>suimeow.ref</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@500;600;700;800&family=Zalando+Sans:wght@400;500;600;700&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#E6E6EF;
+    --ink:#0A0A0E;
+    --ink-55:rgba(10,10,14,.55);
+    --ink-18:rgba(10,10,14,.18);
+    --blue:#4808F5;
+    --yellow:#FFFF54;
+    --bar:#0A0A0E;
+    --bar-dim:rgba(230,230,239,.55);
+    --sans:"Zalando Sans","Zen Kaku Gothic New",sans-serif;
+    --expanded:"Zalando Sans Expanded","Zalando Sans","Zen Kaku Gothic New",sans-serif;
+    --mono:"Share Tech Mono","Zen Kaku Gothic New",monospace;
+    /* Previous proportional sizing, restored. */
+    --pad-x:clamp(24px,4.6vw,88px);
+    --col-l:clamp(220px,20.8vw,320px);
+    --col-r:clamp(180px,17vw,260px);
+    --gap:clamp(40px,6vw,96px);
+  }
+  html,body{ height:100%; }
+  body{
+    margin:0; background:var(--bar); color:var(--ink);
+    font-family:var(--sans); overflow:hidden;
+  }
+  button,input{ font:inherit; }
+  ::selection{ background:var(--yellow); color:var(--ink); }
+
+  /* ---------- letterbox stage ---------- */
+  .stage{
+    height:100dvh; min-height:520px;
+    display:grid; grid-template-rows:clamp(72px,12dvh,132px) 1fr clamp(72px,12dvh,132px);
+  }
+  .bar{ background:var(--bar); color:var(--bg); display:flex; padding:0 var(--pad-x); }
+
+  /* IDE tab strip, sitting on the top bar's lower edge */
+  .bar-top{ align-items:flex-end; justify-content:space-between; }
+  .tab{
+    display:flex; align-items:center; gap:32px;
+    background:#1B1B24; color:var(--bg);
+    font-family:var(--mono); font-size:12px; letter-spacing:.06em;
+    padding:10px 15px;
+    border-top:2px solid var(--yellow);
+  }
+  .tab .x{ color:var(--bar-dim); }
+
+  /* IDE status bar in the bottom bar */
+  .bar-bottom{
+    align-items:flex-start; justify-content:space-between; padding-top:16px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em;
+    color:var(--bar-dim); text-transform:uppercase;
+  }
+  .bar-bottom .ready{ display:flex; align-items:center; gap:8px; color:var(--bg); }
+  .bar-bottom .sq{ width:8px; height:8px; background:var(--yellow); flex:0 0 auto; }
+  .bar-bottom .right{ display:flex; gap:24px; }
+
+  /* ---------- screen ---------- */
+  .screen{
+    background:var(--bg);
+    display:flex; flex-direction:column;
+    padding:clamp(36px,6dvh,72px) var(--pad-x) 40px;
+    overflow:hidden;
+  }
+
+  /* header: logo + // */
+  .head{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .logo h1{
+    margin:0; font-family:var(--expanded);
+    font-size:clamp(52px,5vw,80px); line-height:.88;
+    font-weight:800; letter-spacing:-.01em;
+  }
+  .logo .sub{
+    margin-top:2px; font-family:var(--expanded);
+    font-size:clamp(16px,1.55vw,24px); line-height:1.18;
+    font-weight:500; letter-spacing:.14em; text-transform:uppercase;
+  }
+  .logo .sub b{ font-weight:800; }
+  .slashes{
+    font-family:var(--mono); font-size:clamp(16px,1.4vw,22px);
+    letter-spacing:.1em; padding-top:10px; color:var(--ink-55);
+  }
+
+  /* ---------- middle row ---------- */
+  .mid{
+    margin-top:clamp(48px,7.1dvh,84px);
+    display:grid;
+    grid-template-columns:var(--col-l) minmax(0,1fr) var(--col-r);
+    column-gap:var(--gap);
+    align-items:stretch;
+  }
+  .mid > *{ min-width:0; }
+
+  /* Log in box — the single blue-violet point */
+  .login{
+    width:100%; min-height:clamp(96px,13.1dvh,144px);
+    background:var(--blue); color:#fff; border:0; cursor:pointer;
+    display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start;
+    padding:18px; text-align:left;
+  }
+  .login .word{
+    font-family:var(--expanded);
+    font-size:clamp(24px,2.2vw,34px); font-weight:600; letter-spacing:.01em; line-height:1.18;
+  }
+  .login .star{ font-size:18px; font-weight:700; line-height:1; color:var(--yellow); }
+  .login:hover{ background:var(--ink); }
+  .login:focus-visible{ outline:2px solid var(--blue); outline-offset:3px; }
+
+  /* username / password fields */
+  .fields{ min-width:0; display:flex; flex-direction:column; justify-content:space-between; }
+  .field{ display:flex; align-items:center; gap:18px; min-height:32px; }
+  .field .tick{ flex:0 0 auto; width:4px; height:16px; background:var(--yellow); box-shadow:inset 0 0 0 1px rgba(10,10,14,.14); }
+  .field label{
+    flex:0 0 auto; font-family:var(--mono);
+    font-size:clamp(12px,1.05vw,16px); line-height:1.25; letter-spacing:.1em; text-transform:uppercase;
+  }
+  .field input{
+    background:transparent; border:0; outline:0; color:var(--ink);
+    padding:2px 4px; caret-color:var(--blue);
+    /* Width is set from the typed text (see fitInput); flex shrink caps it
+       at the space actually available so it can never push off-screen. */
+    flex:0 1 auto; min-width:3ch; max-width:100%;
+  }
+  .field input:focus{ background:var(--yellow); }
+  .userrow{ display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0; }
+  .bracket{
+    flex:0 0 auto;
+    font-family:var(--mono);
+    font-size:clamp(16px,1.55vw,24px); font-weight:400; line-height:1; color:var(--ink-55);
+  }
+  #username{
+    width:7.6ch; font-family:var(--expanded);
+    font-size:clamp(21px,1.75vw,27px); font-weight:600;
+    letter-spacing:.04em; line-height:1.18;
+  }
+  #password{
+    width:calc(8 * (1ch + .3em)); font-family:var(--mono);
+    font-size:clamp(15px,1.2vw,19px); letter-spacing:.3em; line-height:1.3;
+  }
+
+  /* right meta */
+  .meta{ padding-top:8px; min-width:0; display:flex; flex-direction:column; justify-content:space-between; }
+  .launch{
+    font-family:var(--mono); font-size:clamp(15px,1.25vw,19px); line-height:1.33; letter-spacing:.04em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .launch .gt{ color:var(--ink-55); margin-right:16px; }
+  .processing{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
+    font-family:var(--mono); font-size:clamp(12px,1vw,15px); letter-spacing:.12em; line-height:1.3;
+    text-transform:uppercase;
+  }
+  .processing .pct{ font-size:clamp(15px,1.25vw,19px); line-height:1.33; letter-spacing:.04em; }
+
+  /* ---------- footer ---------- */
+  .foot{
+    margin-top:auto;
+    display:grid;
+    grid-template-columns:var(--col-l) minmax(0,1fr) var(--col-r);
+    column-gap:var(--gap);
+    align-items:end;
+    border-top:1px solid var(--ink-18);
+    padding-top:20px;
+  }
+  .synth{
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; line-height:18px;
+  }
+  .synth .black{
+    display:inline-block; background:var(--ink); color:var(--bg);
+    padding:0 8px 0 24px; margin-left:2px;
+  }
+  .powered{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .powered b{ font-weight:400; color:var(--ink-55); }
+  .copy{
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em;
+    color:var(--ink-55); text-align:right; text-transform:uppercase;
+  }
+
+
+
+  /* ---------- narrow window: give the fields column room first ---------- */
+  @media (max-width:1180px){
+    :root{
+      --col-l:240px;
+      --col-r:190px;
+      --gap:48px;
+    }
+  }
+
+  /* ---------- stacked (narrow window / mobile) ---------- */
+  @media (max-width:880px){
+    .stage{ grid-template-rows:59px 1fr 59px; min-height:0; }
+    .bar{ padding:0 20px; }
+    .bar-bottom{ padding-top:14px; }
+    .bar-bottom .right .hide-m{ display:none; }
+    .screen{ padding:28px 20px 20px; }
+    .logo h1{ font-size:56px; line-height:.88; }
+    .logo .sub{ font-size:17px; line-height:1.18; }
+    .slashes{ font-size:18px; padding-top:8px; }
+    .mid{ grid-template-columns:1fr; row-gap:36px; margin-top:42px; }
+    .fields{ order:1; gap:29px; }
+    .login{ order:2; min-height:84px; padding:16px 18px; }
+    .meta{ order:3; padding-top:0; flex-direction:row; justify-content:space-between; align-items:flex-end; gap:24px; }
+    .launch{ font-size:16px; }
+    .processing{ gap:24px; font-size:13px; }
+    .processing .pct{ font-size:16px; }
+    .field{ gap:10px; min-height:30px; }
+    .field .tick{ width:5px; height:18px; }
+    .field label{ font-size:12px; line-height:1.25; }
+    .bracket{ font-size:20px; }
+    #username{ font-size:22px; line-height:1.18; }
+    #password{ font-size:16px; }
+    .login .word{ font-size:28px; }
+    .login .star{ font-size:16px; }
+    .mid{ row-gap:28px; margin-top:34px; }
+    .foot{ grid-template-columns:1fr auto; column-gap:24px; }
+    .powered{ text-align:right; }
+    .copy{ display:none; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="bar bar-top">
+    <div class="tab"><span>refs / login</span><span class="x" aria-hidden="true">×</span></div>
+  </div>
+
+  <section class="screen">
+    <header class="head">
+      <div class="logo">
+        <h1>REFS</h1>
+        <div class="sub">Reference <b>77</b></div>
+      </div>
+      <div class="slashes" aria-hidden="true">//</div>
+    </header>
+
+    <form class="mid" id="form" novalidate>
+      <button class="login" type="submit" aria-label="Log in">
+        <span class="word">Log in</span>
+        <span class="star" aria-hidden="true">*</span>
+      </button>
+
+      <div class="fields">
+        <div class="field">
+          <span class="tick" aria-hidden="true"></span>
+          <label for="username">Username:</label>
+          <span class="userrow">
+            <span class="bracket" aria-hidden="true">[</span>
+            <input id="username" name="username" type="text" autocomplete="username" spellcheck="false" aria-label="ユーザーID（guest または suimeow）">
+            <span class="bracket" aria-hidden="true">]</span>
+          </span>
+        </div>
+
+        <div class="field">
+          <span class="tick" aria-hidden="true"></span>
+          <label for="password">Password:</label>
+          <input id="password" name="password" type="text" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="パスワード">
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="launch"><span class="gt">&gt;</span><span id="launchText">launch:</span></div>
+        <div class="processing" aria-live="polite">
+          <span id="procLabel">Start<br>Processing</span>
+          <span class="pct" id="procPct">0%</span>
+        </div>
+      </div>
+    </form>
+
+
+    <footer class="foot">
+      <div class="synth">Collected<br><span class="black">References</span></div>
+      <div class="powered"><b>Powered by</b> Suimeow</div>
+      <div class="copy">©2026 Shunto Takaya</div>
+    </footer>
+  </section>
+
+  <div class="bar bar-bottom">
+    <div class="ready"><span class="sq" aria-hidden="true"></span><span>Ready</span></div>
+    <div class="right" aria-hidden="true"><span class="hide-m">UTF-8</span><span>77 refs</span></div>
+  </div>
+</main>
+
 <script>
-const S="4R4atqifmaKT1F0BCpI9bg==",I="Unv7dzfQroqB8tXR",N=8;
-const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-document.getElementById('f').addEventListener('submit',async ev=>{ev.preventDefault();const e=document.getElementById('e');e.textContent='…';
-try{const parts=await Promise.all(Array.from({length:N},(_,i)=>fetch('d'+i+'.txt').then(r=>r.text())));
-const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('p').value),'PBKDF2',false,['deriveKey']);
-const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:dec(S),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:dec(I)},key,dec(parts.join('').trim()));
-document.open();document.write(new TextDecoder().decode(pt));document.close();
-}catch(_){e.textContent='wrong password';}});
-</script></body></html>
+(function(){
+  var form = document.getElementById('form');
+  var username = document.getElementById('username');
+  var password = document.getElementById('password');
+  var launchText = document.getElementById('launchText');
+  var procLabel = document.getElementById('procLabel');
+  var procPct = document.getElementById('procPct');
+
+
+
+  /* Password is shown as asterisks; the real value lives only in memory. */
+  var realPassword = '';
+
+  /* Size each input to its actual text. A fixed ch width clips here: the
+     expanded face is wider than its 0 glyph, and letter-spacing on the
+     password is not counted in ch at all. Flex shrink in CSS still caps
+     the result at the column width, so long values scroll inside the
+     field (caret end visible) instead of overflowing the screen. */
+  var measureCtx = document.createElement('canvas').getContext('2d');
+  function textWidth(input, text){
+    var cs = getComputedStyle(input);
+    measureCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var spacing = parseFloat(cs.letterSpacing) || 0;
+    return measureCtx.measureText(text).width + spacing * text.length;
+  }
+  function fitInput(input, minChars){
+    var cs = getComputedStyle(input);
+    var pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var min = textWidth(input, new Array(minChars + 1).join('0'));
+    var width = Math.max(textWidth(input, input.value), min) + pad + 6;
+    input.style.width = Math.ceil(width) + 'px';
+  }
+  function fitAll(){
+    fitInput(username, 7);
+    fitInput(password, 8);
+  }
+  username.addEventListener('input', fitAll);
+  window.addEventListener('resize', fitAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  fitAll();
+
+  function renderPassword(caret){
+    password.value = realPassword.replace(/./g, '*');
+    fitInput(password, 8);
+    if (typeof caret === 'number'){
+      caret = Math.max(0, Math.min(caret, realPassword.length));
+      try { password.setSelectionRange(caret, caret); } catch (err) {}
+    }
+  }
+
+  function splicePassword(start, end, text){
+    realPassword = realPassword.slice(0, start) + text + realPassword.slice(end);
+    renderPassword(start + text.length);
+    if (procPct.textContent !== '100%'){
+      procLabel.innerHTML = 'Start<br>Processing';
+    }
+  }
+
+  password.addEventListener('beforeinput', function(e){
+    var start = password.selectionStart;
+    var end = password.selectionEnd;
+    if (start === null) return;
+
+    if (e.inputType === 'insertText' && e.data){
+      e.preventDefault();
+      splicePassword(start, end, e.data);
+    } else if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop'){
+      e.preventDefault();
+      var text = e.dataTransfer ? e.dataTransfer.getData('text/plain') : (e.data || '');
+      splicePassword(start, end, text.replace(/[\r\n]/g, ''));
+    } else if (e.inputType === 'deleteContentBackward'){
+      e.preventDefault();
+      if (start !== end) splicePassword(start, end, '');
+      else if (start > 0) splicePassword(start - 1, start, '');
+    } else if (e.inputType === 'deleteContentForward'){
+      e.preventDefault();
+      if (start !== end) splicePassword(start, end, '');
+      else if (start < realPassword.length) splicePassword(start, start + 1, '');
+    } else if (e.inputType === 'deleteByCut'){
+      e.preventDefault();
+      splicePassword(start, end, '');
+    }
+  });
+
+  /* Fallback for autofill / browsers without beforeinput data:
+     anything that is not asterisks is the real value arriving at once. */
+  password.addEventListener('input', function(){
+    if (/[^*]/.test(password.value) || password.value.length !== realPassword.length){
+      if (/[^*]/.test(password.value)){
+        realPassword = password.value;
+        renderPassword(realPassword.length);
+      } else if (password.value.length < realPassword.length){
+        realPassword = realPassword.slice(0, password.value.length);
+        renderPassword(realPassword.length);
+      }
+    }
+    if (procPct.textContent !== '100%'){
+      procLabel.innerHTML = 'Start<br>Processing';
+    }
+    fitInput(password, 8);
+  });
+
+
+  var S="4R4atqifmaKT1F0BCpI9bg==", I="Unv7dzfQroqB8tXR", N=8;
+  function dec(t){ return Uint8Array.from(atob(t), function(c){ return c.charCodeAt(0); }); }
+  async function decrypt(pw){
+    var parts = await Promise.all(Array.from({length:N}, function(_,i){
+      return fetch('d'+i+'.txt').then(function(r){ return r.text(); });
+    }));
+    var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:dec(S), iterations:200000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    var pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:dec(I)}, key, dec(parts.join('').trim()));
+    return new TextDecoder().decode(pt);
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!username.value.trim()){
+      procLabel.innerHTML = 'Username<br>Required';
+      procPct.textContent = '0%';
+      username.focus({preventScroll:true});
+      return;
+    }
+    if (!realPassword){
+      procLabel.innerHTML = 'Password<br>Required';
+      procPct.textContent = '0%';
+      password.focus({preventScroll:true});
+      return;
+    }
+    var user = username.value.trim();
+    if (user !== 'guest' && user !== 'suimeow'){
+      procLabel.innerHTML = 'Access<br>Denied';
+      procPct.textContent = '0%';
+      username.focus({preventScroll:true});
+      return;
+    }
+    launchText.textContent = 'launch: ' + user;
+    procLabel.innerHTML = 'Verifying<br>Password';
+    procPct.textContent = '50%';
+    decrypt(realPassword).then(function(html){
+      procLabel.innerHTML = 'Access<br>Granted';
+      procPct.textContent = '100%';
+      document.open(); document.write(html); document.close();
+    }).catch(function(){
+      procLabel.innerHTML = 'Access<br>Denied';
+      procPct.textContent = '0%';
+      password.focus({preventScroll:true});
+    });
+  });
+})();
+</script>
+</body>
+</html>
