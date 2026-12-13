@@ -57,8 +57,9 @@
     display:flex; flex-direction:column;
     min-height:100vh; min-height:100dvh;
   }
-  ::selection{ background:#FFFF54; color:#0A0A0E; }
-  ::-moz-selection{ background:#FFFF54; color:#0A0A0E; }
+  /* text selection : the one specified yellow #FFFF54, nothing else */
+  ::selection{ background-color:#FFFF54 !important; color:#0A0A0E !important; }
+  ::-moz-selection{ background-color:#FFFF54 !important; color:#0A0A0E !important; }
   h1,h2,h3,p,ul,dl,dd,figure{ margin:0; padding:0; }
   ul{ list-style:none; }
   a{ color:inherit; }
@@ -634,7 +635,7 @@
   }
   .md .tok-c{ color:rgba(230,230,239,.42); font-style:italic; }
   .md .tok-k{ color:#9D8CFF; }
-  .md .tok-s{ color:#D9D98F; }
+  .md .tok-s{ color:#FFFF54; }
   .md table{
     width:100%; border-collapse:collapse; margin:26px 0;
     font-family:var(--font-jp); font-size:17.6px;
@@ -1120,6 +1121,267 @@
     .boot{ padding-bottom:calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     .lb-note{ padding-bottom:calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
   }
+
+  /* ---------- plane pass : one face, plain labels ----------
+     The quiet index frame stays; the works band takes the
+     same flat grey as the tab strip and the console head,
+     and yellow — until now only the text selection —
+     answers hover. Everything smaller (years, titles,
+     categories, counts) stays plain text on the page tone:
+     no black label bands. No gradients, no shadows, no
+     rounded corners. */
+  /* the specified yellow is #FFFF54 (selection, small static
+     marks). Hover alone uses #F8F84F — the tone the selection
+     actually renders as once the browser blends it — so the
+     hover face and a text selection read as the same yellow. */
+  :root{ --vivid:#FFFF54; --vivid-hover:#F8F84F; --vivid-plane:#F8F84F; }
+
+  /* the face : grey plane only, shared by every page head
+     (works / playground / whitepaper / info / contact),
+     stretched the full width of the content as a horizontal
+     band — title top-left, small mono count and breakdown
+     top-right (no year: that changes with what is listed),
+     and the one accent star alone at the right end below.
+     Only the meta text changes per page: works counts its
+     categories, playground its pic / vid files, whitepaper
+     its posts, info names the role, contact its links. */
+  .works-head.face-head{
+    display:block;
+  }
+  .face-plane{
+    width:100%; min-height:112px; box-sizing:border-box;
+    background:rgba(10,10,14,.07); color:var(--ink);
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:13px 18.2px 11px;
+  }
+  .face-top{
+    display:flex; align-items:baseline; justify-content:space-between; gap:26px;
+  }
+  .face-plane h1, .face-plane h2{ color:var(--ink); }
+  .face-meta{
+    font-family:var(--font-mono); font-size:14.3px; line-height:1.2;
+    letter-spacing:.12em; text-align:right; white-space:nowrap;
+    color:var(--muted);
+  }
+  .face-meta > span{ display:block; }
+  .face-meta .face-meta-sub{
+    margin-top:5.2px; font-size:12.5px; color:var(--faint);
+  }
+  .face-star{
+    align-self:flex-end;
+    font-family:var(--font-mono); font-size:22.1px; line-height:1; color:var(--accent);
+  }
+
+  /* yellow answers the hand : filters, tree selection, footer
+     and breadcrumb links (the tabs keep their quiet editor form) */
+  .tabbar .tab.active{ box-shadow:inset 0 3.9px 0 var(--accent); }
+  .tabbar .tab .tab-close:hover{ color:#fff; background:var(--accent); }
+  .console-head .c-tab:hover{ background:var(--vivid-hover); color:var(--ink); }
+  .console-head .c-tab[aria-pressed="true"]{ box-shadow:inset 0 -3px 0 var(--vivid); }
+  .console-head .c-act:hover{ background:var(--vivid-hover); color:var(--ink); }
+  .tree button:hover{ color:var(--ink); background:rgba(248,248,79,.55); }
+  .tree .t-file.active, .tree .t-folder.active{
+    color:var(--ink); background:var(--vivid);
+  }
+  .site-foot a:hover{ background:var(--vivid-hover); color:var(--ink); }
+  .breadcrumb button:hover, .back-btn:hover{
+    background:var(--vivid-hover); color:var(--ink);
+  }
+  .contact-row a:hover{
+    background:var(--vivid-hover); color:var(--ink); text-decoration:none;
+  }
+  .wp-row:hover{ background:rgba(248,248,79,.38); }
+  .wp-row:hover .wp-title{ color:var(--ink); }
+
+  /* category filter : hover is yellow, the chosen one is
+     accent text with an underline */
+  .filters button:hover{ background:var(--vivid-hover); color:var(--ink); }
+  .filters button[aria-pressed="true"]{
+    color:var(--accent); text-decoration:underline; text-underline-offset:5.2px;
+  }
+
+  /* year divider : plain year text and a hairline */
+  .year-head{ align-items:center; gap:15.6px; margin-bottom:15.6px; }
+  .year-head .year{
+    color:var(--ink);
+    letter-spacing:.12em; transition:color .9s ease;
+  }
+  .year-head button.year{ padding:2.6px 0; }
+  .year-head button.year:hover{ color:var(--accent); }
+  .year-head.flash .year{ color:var(--accent); }
+  .year-line{ flex:1 1 auto; height:1.3px; background:var(--line-soft); }
+
+  /* work cards : plain title text, genre under it */
+  .works-grid{ gap:36.4px 10.4px; }
+  .work-card .caption{ margin-top:13px; }
+  .work-card .title-line{
+    display:block;
+    position:relative; z-index:1; white-space:normal; overflow:visible;
+    transition:none;
+  }
+  .work-card .title-jp{
+    display:inline-block; box-sizing:border-box; max-width:100%;
+    color:var(--ink); font-weight:700;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    vertical-align:top;
+  }
+  .work-card .title-genre{
+    display:block; width:fit-content; max-width:100%;
+    margin:3.9px 0 0; padding:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .work-card:hover .title-line, .work-card:focus-visible .title-line{ color:var(--ink); }
+  .work-card:hover .title-jp, .work-card:focus-visible .title-jp{
+    color:var(--accent);
+  }
+  .work-card:hover .title-genre, .work-card:focus-visible .title-genre{
+    background:var(--vivid-hover); color:var(--ink);
+  }
+
+  /* thumbnail hover : the yellow plane slides in from the
+     left and covers the image whole. The face is not left
+     bare — it carries the same sparse grammar as the works
+     band above, scaled to the thumbnail (cqw): mono id and
+     year over one hairline at the top, the title in Expanded
+     at the bottom with category and arrow under it, the one
+     accent star, and two corner marks. Text and lines are
+     black on the yellow. Nothing else. */
+  .work-card .thumb-wrap, .pg-card .thumb-wrap{
+    position:relative; container-type:inline-size;
+  }
+  .thumb-plane{
+    position:absolute; inset:0; z-index:1;
+    background:var(--vivid-plane); color:var(--ink);
+    display:flex; flex-direction:column; justify-content:space-between;
+    box-sizing:border-box; overflow:hidden;
+    padding:clamp(12px,5.2cqw,19px);
+    transform:translateX(-101%);
+    transition:transform .28s cubic-bezier(.22,1,.36,1);
+    pointer-events:none;
+  }
+  .thumb-card:hover .thumb-plane,
+  .thumb-card:focus-visible .thumb-plane{
+    transform:translateX(0);
+  }
+  .tp-corner{
+    position:absolute;
+    width:clamp(9px,3.8cqw,14px); height:clamp(9px,3.8cqw,14px);
+    border:0 solid rgba(10,10,14,.55);
+  }
+  .tp-corner-tl{
+    top:clamp(6px,2.4cqw,9px); left:clamp(6px,2.4cqw,9px);
+    border-top-width:1.3px; border-left-width:1.3px;
+  }
+  .tp-corner-br{
+    right:clamp(6px,2.4cqw,9px); bottom:clamp(6px,2.4cqw,9px);
+    border-right-width:1.3px; border-bottom-width:1.3px;
+  }
+  .tp-top, .tp-bottom{
+    opacity:0; transform:translateX(-6px);
+    transition:opacity .18s ease, transform .22s cubic-bezier(.22,1,.36,1);
+  }
+  .thumb-card:hover .tp-top, .thumb-card:focus-visible .tp-top,
+  .thumb-card:hover .tp-bottom, .thumb-card:focus-visible .tp-bottom{
+    opacity:1; transform:translateX(0);
+  }
+  .thumb-card:hover .tp-bottom, .thumb-card:focus-visible .tp-bottom{
+    transition-delay:.07s;
+  }
+  .tp-top{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    font-family:var(--font-mono); font-size:clamp(10.5px,3.7cqw,13.5px);
+    letter-spacing:.14em; line-height:1.2;
+    padding-bottom:clamp(7px,2.8cqw,11px);
+    border-bottom:1.3px solid rgba(10,10,14,.35);
+  }
+  .tp-id{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tp-id i{ font-style:normal; font-size:1.2em; line-height:1; color:var(--accent); }
+  .tp-year{ color:rgba(10,10,14,.66); white-space:nowrap; }
+  .tp-year.tp-star{ color:var(--accent); font-size:1.35em; line-height:.8; }
+  .tp-bottom{ display:block; }
+  .tp-title{
+    display:block;
+    font-family:var(--font-exp); font-weight:600;
+    font-size:clamp(15px,6.4cqw,25px); line-height:1.12; letter-spacing:.01em;
+    text-transform:lowercase; overflow-wrap:anywhere;
+  }
+  .tp-row{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin-top:clamp(6px,2.4cqw,10px);
+  }
+  .tp-cat{
+    font-family:var(--font-mono); font-size:clamp(10px,3.5cqw,13px);
+    letter-spacing:.1em; text-transform:lowercase; color:rgba(10,10,14,.72);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tp-arrow{
+    flex:0 0 auto;
+    font-family:var(--font-mono); font-size:clamp(15px,5cqw,20px); line-height:1;
+  }
+
+  /* detail head : plain category text, plain English title */
+  .detail-head{ padding:5.2px 0 13px; margin-top:23.4px; }
+  .detail-head .detail-meta{
+    margin-top:0; position:relative; z-index:1;
+    display:flex; align-items:center; gap:15.6px; flex-wrap:wrap;
+  }
+  .d-cat-label{
+    color:var(--accent);
+    letter-spacing:.12em;
+  }
+  .detail-title-jp{ position:relative; z-index:1; }
+  .detail-title-en{
+    display:block; position:relative; z-index:1;
+    color:var(--muted);
+    margin-top:14.3px;
+  }
+  /* section labels : plain mono text, no band */
+  .spec h3, .credits h3, .note-block h3, .stills h3{
+    background:none; color:var(--muted);
+    padding:0;
+  }
+  .prev-next button:hover:not(:disabled){
+    background:rgba(248,248,79,.45); color:var(--ink);
+  }
+  .prev-next button:hover:not(:disabled) .pn-label{ color:var(--muted); }
+
+  @media (min-width:1700px){
+    #detail-view .detail-head{ grid-column:1 / -1; }
+  }
+  @media (max-width:988px){
+    .face-plane{ min-height:88px; padding:10px 14px 9px; }
+    .face-plane h1, .face-plane h2{ font-size:24px; }
+    .face-meta{ font-size:11px; letter-spacing:.06em; }
+    .face-meta .face-meta-sub{ font-size:10px; margin-top:4px; }
+    .face-star{ font-size:17px; }
+    .tabbar .tab.active{ box-shadow:inset 0 3px 0 var(--accent); }
+    .year-head{ gap:11px; margin-bottom:12px; }
+    .works-grid{ gap:28px 8px; }
+    .work-card .caption{ margin-top:10px; }
+    .detail-head{ padding:4px 0 10px; margin-top:18px; }
+    .detail-head .detail-meta{ gap:11px; }
+    .detail-title-en{ margin-top:11px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .year-head .year{ transition:none; }
+    .thumb-plane, .tp-top, .tp-bottom{ transition:none; }
+  }
+
+  /* selection, declared last at full priority so no later or
+     injected rule can repaint it: #FFFF54 on every element,
+     form fields included — the same yellow as --vivid */
+  html body *::selection,
+  html body input::selection,
+  html body textarea::selection{
+    background-color:#FFFF54 !important;
+    color:#0A0A0E !important;
+  }
+  html body *::-moz-selection,
+  html body input::-moz-selection,
+  html body textarea::-moz-selection{
+    background-color:#FFFF54 !important;
+    color:#0A0A0E !important;
+  }
 </style>
 </head>
 <body>
@@ -1186,9 +1448,16 @@
   <!-- ============ INDEX VIEW (works) ============ -->
   <main id="index-view">
     <section aria-label="works list">
-      <div class="works-head">
-        <h1>works</h1>
-        <p class="count"><b id="work-count">002</b> works</p>
+      <!-- the face of the index : blue plane only, the refs
+           login screen quoted once at the top -->
+      <div class="works-head face-head">
+        <div class="face-plane">
+          <div class="face-top">
+            <h1>works</h1>
+            <p class="face-meta"><span>002 works</span><span class="face-meta-sub">motion 001 / graphics 001</span></p>
+          </div>
+          <span class="face-star" aria-hidden="true">*</span>
+        </div>
       </div>
 
       <div class="filters" id="filters" role="group" aria-label="category filter">
@@ -1222,9 +1491,11 @@
       <span class="crumb-file" id="crumb-file"></span>
     </nav>
 
-    <p class="detail-meta" id="d-meta"></p>
-    <h2 class="detail-title-jp" id="d-title-jp"></h2>
-    <p class="detail-title-en" id="d-title-en"></p>
+    <div class="detail-head">
+      <p class="detail-meta" id="d-meta"></p>
+      <h2 class="detail-title-jp" id="d-title-jp"></h2>
+      <p class="detail-title-en" id="d-title-en"></p>
+    </div>
 
     <figure class="video-area" id="video-area" role="button" tabindex="0" aria-label="play preview">
       <img id="d-video-img" src="https://dl.dropboxusercontent.com/scl/fi/vtq3dwnlzjuqn1669sbuh/still_001.webp?rlkey=cf9nac2hq7s3yq8xx3byk0to6" alt="" decoding="async" />
@@ -1305,9 +1576,14 @@
 
   <!-- ============ PLAYGROUND VIEW ============ -->
   <main id="playground-view" class="page-view" aria-label="playground">
-    <div class="works-head">
-      <h2>playground</h2>
-      <p class="count"><b id="pg-count">002</b> files</p>
+    <div class="works-head face-head">
+      <div class="face-plane">
+        <div class="face-top">
+          <h2>playground</h2>
+          <p class="face-meta"><span><span id="pg-count">004</span> files</span><span class="face-meta-sub">pic 002 / vid 002</span></p>
+        </div>
+        <span class="face-star" aria-hidden="true">*</span>
+      </div>
     </div>
 
     <nav class="breadcrumb" aria-label="path">
@@ -1328,9 +1604,14 @@
   <!-- ============ WHITEPAPER VIEW ============ -->
   <main id="whitepaper-view" class="page-view" aria-label="whitepaper">
     <div id="wp-list-view">
-      <div class="works-head">
-        <h2>whitepaper</h2>
-        <p class="count"><b id="wp-count">001</b> posts</p>
+      <div class="works-head face-head">
+        <div class="face-plane">
+          <div class="face-top">
+            <h2>whitepaper</h2>
+            <p class="face-meta"><span><span id="wp-count">001</span> post</span><span class="face-meta-sub">markdown 001</span></p>
+          </div>
+          <span class="face-star" aria-hidden="true">*</span>
+        </div>
       </div>
 
       <nav class="breadcrumb" aria-label="path">
@@ -1364,9 +1645,14 @@
 
   <!-- ============ INFO VIEW ============ -->
   <main id="info-view" class="page-view" aria-label="info">
-    <div class="works-head">
-      <h2>info</h2>
-      <p class="count"><b>001</b> file</p>
+    <div class="works-head face-head">
+      <div class="face-plane">
+        <div class="face-top">
+          <h2>info</h2>
+          <p class="face-meta"><span>shunto takaya</span><span class="face-meta-sub">motion graphics / 3dcg</span></p>
+        </div>
+        <span class="face-star" aria-hidden="true">*</span>
+      </div>
     </div>
 
     <nav class="breadcrumb" aria-label="path">
@@ -1418,9 +1704,14 @@
 
   <!-- ============ CONTACT VIEW ============ -->
   <main id="contact-view" class="page-view" aria-label="contact">
-    <div class="works-head">
-      <h2>contact</h2>
-      <p class="count"><b>003</b> links</p>
+    <div class="works-head face-head">
+      <div class="face-plane">
+        <div class="face-top">
+          <h2>contact</h2>
+          <p class="face-meta"><span>003 links</span><span class="face-meta-sub">email 001 / sns 002</span></p>
+        </div>
+        <span class="face-star" aria-hidden="true">*</span>
+      </div>
     </div>
 
     <nav class="breadcrumb" aria-label="path">
@@ -1896,6 +2187,42 @@
     setYearFilter(null);
   });
 
+  /* ----- thumbnail hover plane -----
+     The yellow face that slides over a thumbnail, with its sparse
+     graphic layer: id / year over a hairline, title, category,
+     arrow, one accent star, two corner marks. Decorative only
+     (aria-hidden) — the card's own label already names the work.
+     Works put the star after the number; playground, which has
+     no title / year, puts the file name up top, the star alone
+     at the right, and its meta line at the bottom. */
+  function makeThumbPlane(idText, rightText, titleText, catText, starRight){
+    var plane = document.createElement("span");
+    plane.className = "thumb-plane";
+    plane.setAttribute("aria-hidden", "true");
+    plane.innerHTML =
+      '<span class="tp-corner tp-corner-tl"></span>' +
+      '<span class="tp-corner tp-corner-br"></span>' +
+      '<span class="tp-top"><span class="tp-id"></span><span class="tp-year"></span></span>' +
+      '<span class="tp-bottom"><span class="tp-title"></span>' +
+        '<span class="tp-row"><span class="tp-cat"></span><span class="tp-arrow">&rarr;</span></span>' +
+      '</span>';
+    var idEl = plane.querySelector(".tp-id");
+    idEl.textContent = idText;
+    if (!starRight){
+      var star = document.createElement("i");
+      star.textContent = " *";
+      idEl.appendChild(star);
+    }
+    var rightEl = plane.querySelector(".tp-year");
+    rightEl.textContent = rightText;
+    if (starRight) rightEl.className = "tp-year tp-star";
+    var titleEl = plane.querySelector(".tp-title");
+    if (titleText) titleEl.textContent = titleText;
+    else titleEl.remove();
+    plane.querySelector(".tp-cat").textContent = catText;
+    return plane;
+  }
+
   /* ----- works list rendering (grouped by year, descending) ----- */
   function renderIndex(){
     indexList.innerHTML = "";
@@ -1921,6 +2248,7 @@
       var head = document.createElement("div");
       head.className = "year-head";
       head.innerHTML = '<button type="button" class="year year-btn" title="この年の作品だけを表示">' + year + '</button>' +
+        '<span class="year-line" aria-hidden="true"></span>' +
         '<span class="ycount">— <b>' + pad(items.length) + '</b></span>';
       group.appendChild(head);
       head.querySelector(".year-btn").addEventListener("click", function(){
@@ -1933,7 +2261,7 @@
 
       items.forEach(function(w){
         var a = document.createElement("a");
-        a.className = "work-card";
+        a.className = "work-card thumb-card";
         a.href = "#works-" + w.id;
         a.setAttribute("aria-label", w.title + " — " + w.title_en);
         a.innerHTML =
@@ -1942,6 +2270,8 @@
             '<span class="title-line"><span class="title-jp"></span><span class="title-genre">' + w.category.toLowerCase() + '</span></span>' +
           '</span>';
         a.querySelector(".title-jp").textContent = w.title;
+        a.querySelector(".thumb-wrap").appendChild(
+          makeThumbPlane(w.id, String(w.year), w.title, w.category, false));
         a.addEventListener("click", function(ev){
           ev.preventDefault();
           openDetail(w.id, true);
@@ -1954,7 +2284,6 @@
     });
 
     lastVisibleCount = visibleCount;
-    document.getElementById("work-count").textContent = pad(visibleCount);
     if (currentPage === "works" && !currentId) statusForPage();
   }
 
@@ -2175,7 +2504,8 @@
     currentId = id;
 
     document.getElementById("d-meta").innerHTML =
-      "no. <b>" + w.id + "</b> &nbsp;—&nbsp; " + (w.category ? w.category + " — " : "") + w.year;
+      (w.category ? '<span class="d-cat-label">' + w.category + "</span>" : "") +
+      '<span class="d-meta-rest">no. <b>' + w.id + "</b> &nbsp;—&nbsp; " + w.year + "</span>";
     document.getElementById("d-title-jp").textContent = w.title;
     document.getElementById("d-title-en").textContent = w.title_en;
 
@@ -2387,7 +2717,7 @@
     PLAYGROUND.forEach(function(item){
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "pg-card";
+      b.className = "pg-card thumb-card";
       b.setAttribute("data-pg-id", item.id);
       b.setAttribute("aria-label", item.file + " を拡大表示");
       if (pgObserver){
@@ -2398,6 +2728,8 @@
         b.innerHTML =
           '<span class="thumb-wrap"><img src="' + item.img + '" alt="' + item.alt + '" loading="lazy" decoding="async" /></span>';
       }
+      b.querySelector(".thumb-wrap").appendChild(
+        makeThumbPlane(item.file, "*", "", item.meta, true));
       b.addEventListener("click", function(){ openLightbox(item.id); });
       grid.appendChild(b);
     });
