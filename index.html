@@ -2682,39 +2682,6 @@
       return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    /* ----- ref user id prompt -----
-       "ref" (or "refs") switches the panel to its dark auth
-       state and the input line to a "user id:" prompt. Only
-       "guest" and "suimeow" are accepted; anything else is
-       refused with an error and the normal prompt returns.
-       The check is client-side by design — the ids are not a
-       secret — and an accepted id is sent to /refs/, whose
-       own password gate does the real check. */
-    var awaitingUserId = false;
-    function setUserIdMode(on){
-      awaitingUserId = on;
-      panel.classList.toggle("auth-mode", on);
-      if (!on) panel.classList.remove("auth-ok");
-      promptEl.textContent = on ? "user id:" : "suimeow@tokyo:~$";
-      input.type = "text";
-      input.placeholder = on ? "" : "help";
-      input.setAttribute("aria-label", on ? "user id" : "console command");
-      input.value = "";
-      input.disabled = false;
-      if (on){
-        input.focus();
-        /* the panel grows as it inverts — bring the whole auth
-           state (log tail + user id line) into view, and re-pin
-           the log to its last line once the height settles */
-        panel.scrollIntoView({ block: "end" });
-        window.setTimeout(function(){
-          bodyEl.scrollTop = bodyEl.scrollHeight;
-          panel.scrollIntoView({ block: "end" });
-        }, 380);
-      }
-    }
-
-
     var logs = [];
     var outputs = [
       "init suimeow.tokyo ok",
@@ -2741,10 +2708,6 @@
         }).join("");
       } else {
         html = logs.map(function(entry){
-          if (entry.uid !== undefined){
-            return '<p class="console-line"><span class="c-prompt">user id:</span> ' +
-              esc(entry.uid) + "</p>";
-          }
           if (entry.cmd){
             return '<p class="console-line"><span class="c-prompt">suimeow@tokyo:~$</span> ' +
               esc(entry.msg) + "</p>";
@@ -2767,7 +2730,6 @@
     var tabs = panel.querySelectorAll("[data-console-tab]");
     tabs.forEach(function(tab){
       tab.addEventListener("click", function(){
-        if (awaitingUserId) setUserIdMode(false);
         activeTab = tab.getAttribute("data-console-tab");
         tabs.forEach(function(t){
           t.setAttribute("aria-pressed", t === tab ? "true" : "false");
@@ -2777,7 +2739,6 @@
       });
     });
     clearBtn.addEventListener("click", function(){
-      if (awaitingUserId) setUserIdMode(false);
       logs = [];
       renderBody();
       input.focus();
@@ -2787,7 +2748,6 @@
     });
 
     function setPanel(open){
-      if (!open && awaitingUserId) setUserIdMode(false);
       panel.hidden = !open;
       sbBtn.setAttribute("aria-pressed", open ? "true" : "false");
       if (open) renderBody();
@@ -2814,7 +2774,7 @@
 
       if (cmd === "help"){
         log("open <page|file>   works / playground / whitepaper / info / contact, or a file name");
-        log("ref                open refs/ — user id required");
+        log("ref                open refs/");
         log("ls                 list files");
         log("explorer           toggle the explorer");
         log("whoami / date / echo <text>");
@@ -2843,8 +2803,8 @@
         if (post){ openPost(post.file, true); return; }
         log("open: no such file: " + arg, "c-err");
       } else if (cmd === "ref" || cmd === "refs"){
-        setUserIdMode(true);
-        log("refs/ — authentication required", "c-dim");
+        log("opening refs/");
+        window.location.href = "https://suimeow.tokyo/refs/";
       } else if (cmd === "explorer"){
         document.getElementById("explorer-toggle").click();
       } else if (cmd === "whoami"){
@@ -2866,39 +2826,6 @@
     var history = [], histIdx = -1;
     form.addEventListener("submit", function(ev){
       ev.preventDefault();
-      if (awaitingUserId){
-        var id = input.value.trim();
-        logs.push({ uid: id });
-        if (id === "guest" || id === "suimeow"){
-          /* accepted — hold the dark auth state a beat so the
-             ok line reads, then hand over to refs/, whose own
-             password gate does the real check */
-          awaitingUserId = false;
-          panel.classList.add("auth-ok");
-          input.value = "";
-          input.disabled = true;
-          log("auth ok — opening refs/");
-          renderBody();
-          window.setTimeout(function(){
-            window.location.href = "https://suimeow.tokyo/refs/";
-          }, 650);
-          /* if the navigation never happens, restore the panel
-             instead of leaving a dead auth screen behind */
-          window.setTimeout(function(){
-            if (panel.classList.contains("auth-ok")){
-              setUserIdMode(false);
-              log("ref: could not open refs/", "c-err");
-              renderBody();
-            }
-          }, 5000);
-          return;
-        }
-        setUserIdMode(false);
-        log("ref: unknown user id — access denied", "c-err");
-        renderBody();
-        input.focus();
-        return;
-      }
       var value = input.value.trim();
       if (!value) return;
       history.push(value);
@@ -2910,18 +2837,6 @@
       renderBody();
     });
     input.addEventListener("keydown", function(ev){
-      if (awaitingUserId){
-        if (ev.key === "Escape" || (ev.ctrlKey && (ev.key === "c" || ev.key === "C"))){
-          ev.preventDefault();
-          setUserIdMode(false);
-          log("ref: cancelled", "c-dim");
-          renderBody();
-        } else if (ev.key === "ArrowUp" || ev.key === "ArrowDown" || ev.key === "Tab"){
-          /* no history recall or completion into the user id field */
-          ev.preventDefault();
-        }
-        return;
-      }
       if (ev.key === "ArrowUp" || ev.key === "ArrowDown"){
         ev.preventDefault();
         if (!history.length) return;
